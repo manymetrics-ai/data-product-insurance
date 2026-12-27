@@ -2,15 +2,16 @@
 # Only addresses and extracted figures with their source are stored here.
 # PDFs are not copied into this public repository until each site's legal notice is reviewed (DS-8).
 version: 1
-checked_on: 2026-12-27
+checked_on: 2026-12-28
 sfcr:  # Solvency and Financial Condition Reports, solo entity
   - entity: SegurCaixa Adeslas, S.A. de Seguros y Reaseguros
     listing: https://www.segurcaixaadeslas.es/en/corporate-information/solvency-report
     legal_notice: https://www.segurcaixaadeslas.es/en/legal-information
     reports:
       2023: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2024-04/informe-situacion-financiera-solvencia-2023.pdf
-      2024: null  # listed on the page, download button has no link; check manually
+      2024: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2025-04/informe_sfcr_2024_con_informe_de_auditoria_0.pdf  # linked from the Spanish page /informacion-corporativa/informe-solvencia
       2025: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2026-04/informe-situacion-financiera-solvencia-segurcaixa-adeslas-2025.pdf
+    text_layer: false  # 2023, 2024 and 2025 PDFs are scanned images; extraction needs OCR
   - entity: Sanitas, S.A. de Seguros
     listing: https://corporativo.sanitas.es/informes
     legal_notice: https://www.sanitas.es/sanitas/seguros/es/aviso_legal/index.html
@@ -23,7 +24,7 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
     listing: https://www.asisa.es/que-es-asisa/informes
     legal_notice: https://www.asisa.es/aviso-legal
     reports:
-      2023: null  # the 2023 entry links to the group report; check manually
+      2023: null  # the site links the group report for 2023; solo report not published at the expected paths. Use 2023 comparatives in the 2024 report
       2024: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2024.pdf
       2025: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2025.pdf
   - entity: DKV Seguros y Reaseguros, S.A.E.
@@ -31,15 +32,17 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
     legal_notice: null  # site under maintenance on 2026-12-27
     reports:
       2023: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-dkv-2023.pdf
-      2024: null
+      2024: null  # site under maintenance on 2026-12-28; 2024 comparatives available in the 2025 report
       2025: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-2025-DKV.pdf
   - entity: MAPFRE España, Compañía de Seguros y Reaseguros, S.A.
     listing: https://www.mapfre.com/en/financial-information/
     legal_notice: null
     reports:
-      2023: null
-      2024: null  # the 2025 report carries 2024 comparatives in S.05.01
+      2023: https://www.mapfre.com/media/accionistas/2024/2023-sfcr-mapfre-espana.pdf
+      2024: https://www.mapfre.com/media/accionistas/2025/2024-sfcr-mapfre-espana.pdf
       2025: https://www.mapfre.com/media/2026/04/2025-sfcr-mapfre-espana.pdf
+    text_layer: true
+    pages_2025: {S.05.01: [14, 15], S.02.01: [79, 80], S.23.01: [89, 90], S.25.01: [93, 94], S.28.02: [95]}
 market:
   - name: EIOPA insurance statistics (country level, S.05.01 extract, balance sheet, own funds)
     url: https://www.eiopa.europa.eu/tools-and-data/insurance-statistics_en
@@ -50,3 +53,13 @@ templates:  # public QRTs read from each SFCR
   S.02.01: balance sheet
   S.23.01: own funds
   S.25.01: solvency capital requirement (solvency ratio = eligible own funds / SCR)
+
+lineage:  # every extracted figure carries where it came from
+  fields: [entity, template, row_label, column_label, value_keur, reference_year, source_report_year, figure_type, source_url, page]
+  figure_type: original (figure of the report's own year) | comparative (prior-year figure printed in a later report)
+  rule: when an original and a comparative exist for the same year and differ, keep both and flag a restatement
+checks:  # run on every extraction before Bronze is accepted
+  - header_map: each printed column and row label maps to its expected S.05.01 line of business and row; unknown label fails
+  - line_sum: sum of all non-life lines equals the printed Total within 3 thousand euros (rounding)
+  - cross_template: net written premiums by line in S.05.01 equal the same figures in S.28.01/S.28.02
+  - solvency_identity: eligible own funds / SCR equals the printed solvency ratio to one decimal
