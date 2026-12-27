@@ -1,0 +1,5 @@
+# Version of manymetrics-standards this product uses (no dependencies between products:
+# common rules live in manymetrics-standards with versions and each product pins one).
+repository: manymetrics-ai/manymetrics-standards
+version: v1.0.0
+commit: 8f6d788a7a0c91901d1eef2719dcb498dd20a7d3   # the CI checks out this exact commit

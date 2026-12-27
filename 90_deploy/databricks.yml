@@ -1,0 +1,26 @@
+# Declarative Automation Bundle of data-product-insurance.
+# Deploy from this folder:  databricks bundle deploy -t dev
+# Resources (jobs, pipeline, dashboard) are added story by story.
+bundle:
+  name: data_product_insurance
+
+sync:
+  paths:
+    - ../10_product
+
+variables:
+  catalog:
+    description: Unity Catalog catalog of the target
+  schema:
+    description: Schema of this product only (no shared schemas)
+  landing_volume:
+    description: Landing Volume (files as downloaded, before Bronze)
+
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      catalog: workspace
+      schema: data_product_insurance
+      landing_volume: landing
