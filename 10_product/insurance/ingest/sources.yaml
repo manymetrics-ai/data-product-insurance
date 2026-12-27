@@ -12,7 +12,8 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2024: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2025-04/informe_sfcr_2024_con_informe_de_auditoria_0.pdf  # linked from the Spanish page /informacion-corporativa/informe-solvencia
       2025: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2026-04/informe-situacion-financiera-solvencia-segurcaixa-adeslas-2025.pdf
     text_layer: false  # 2023, 2024 and 2025 PDFs are scanned images; extraction by OCR (decided 2026-12-28)
-    templates_annex_2025: [113, 130]  # Annex I, exact pages to confirm
+    pages_2025: {S.02.01: [114], S.05.01: [115, 116], S.05.01_decesos: [117], S.05.02: [118, 119], S.12.01: [120], S.17.01: [121], S.19.01: [122, 123], S.23.01: [124, 125, 126], S.25.01: [127, 128], S.28.01: [129, 130]}
+    extraction_note: Tesseract cannot read these scans; figures read with ocr_model and validated by the checks
   - entity: Sanitas, S.A. de Seguros
     listing: https://corporativo.sanitas.es/informes
     legal_notice: https://www.sanitas.es/sanitas/seguros/es/aviso_legal/index.html
@@ -57,7 +58,7 @@ templates:  # public QRTs read from each SFCR
 
 lineage:  # every extracted figure carries where it came from
   fields: [entity, template, row_label, row_code, column_label, column_code, value_keur, reference_year, source_report_year, figure_type, source_url, page, extraction_method, validation_status, reviewed_note]
-  extraction_method: pdf_text | ocr
+  extraction_method: pdf_text | ocr_tesseract | ocr_model  # ocr_model = visual reading by an AI model on the rendered page
   validation_status: passed | failed:<check> | reviewed | unchecked
   figure_type: original (figure of the report's own year) | comparative (prior-year figure printed in a later report)
   rule: when an original and a comparative exist for the same year and differ, keep both and flag a restatement
