@@ -1,0 +1,52 @@
+# Public sources for the insurance benchmark.
+# Only addresses and extracted figures with their source are stored here.
+# PDFs are not copied into this public repository until each site's legal notice is reviewed (DS-8).
+version: 1
+checked_on: 2026-12-27
+sfcr:  # Solvency and Financial Condition Reports, solo entity
+  - entity: SegurCaixa Adeslas, S.A. de Seguros y Reaseguros
+    listing: https://www.segurcaixaadeslas.es/en/corporate-information/solvency-report
+    legal_notice: https://www.segurcaixaadeslas.es/en/legal-information
+    reports:
+      2023: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2024-04/informe-situacion-financiera-solvencia-2023.pdf
+      2024: null  # listed on the page, download button has no link; check manually
+      2025: https://www.segurcaixaadeslas.es/sites/default/files/noindex/2026-04/informe-situacion-financiera-solvencia-segurcaixa-adeslas-2025.pdf
+  - entity: Sanitas, S.A. de Seguros
+    listing: https://corporativo.sanitas.es/informes
+    legal_notice: https://www.sanitas.es/sanitas/seguros/es/aviso_legal/index.html
+    reports:
+      2023: https://corporativo.sanitas.es/wp-content/uploads/2024/04/SFCR-SANITAS-2023-completo.pdf
+      2024: https://corporativo.sanitas.es/wp-content/uploads/2025/04/Sanitas-Seguros_SFCR-2024.pdf
+      2025: https://corporativo.sanitas.es/wp-content/uploads/2026/04/IERSFCRCertificado.pdf
+  - entity: ASISA, Asistencia Sanitaria Interprovincial de Seguros, S.A.U.
+    note: not to be confused with Asistencia Sanitaria Colegial (another insurer)
+    listing: https://www.asisa.es/que-es-asisa/informes
+    legal_notice: https://www.asisa.es/aviso-legal
+    reports:
+      2023: null  # the 2023 entry links to the group report; check manually
+      2024: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2024.pdf
+      2025: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2025.pdf
+  - entity: DKV Seguros y Reaseguros, S.A.E.
+    listing: https://dkv.es/corporativo
+    legal_notice: null  # site under maintenance on 2026-12-27
+    reports:
+      2023: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-dkv-2023.pdf
+      2024: null
+      2025: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-2025-DKV.pdf
+  - entity: MAPFRE España, Compañía de Seguros y Reaseguros, S.A.
+    listing: https://www.mapfre.com/en/financial-information/
+    legal_notice: null
+    reports:
+      2023: null
+      2024: null  # the 2025 report carries 2024 comparatives in S.05.01
+      2025: https://www.mapfre.com/media/2026/04/2025-sfcr-mapfre-espana.pdf
+market:
+  - name: EIOPA insurance statistics (country level, S.05.01 extract, balance sheet, own funds)
+    url: https://www.eiopa.europa.eu/tools-and-data/insurance-statistics_en
+  - name: DGSFP/INE Estadística de Seguros Privados y de Previsión Social Complementaria (annual 29041, quarterly 29042)
+    url: https://ine.es/dyngs/IOE/operacion.htm?id=1259930989311
+templates:  # public QRTs read from each SFCR
+  S.05.01: premiums, claims and expenses by line of business (growth, combined ratio)
+  S.02.01: balance sheet
+  S.23.01: own funds
+  S.25.01: solvency capital requirement (solvency ratio = eligible own funds / SCR)
