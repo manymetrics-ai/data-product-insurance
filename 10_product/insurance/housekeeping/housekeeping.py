@@ -27,6 +27,10 @@ for t in year_tables:
 
 tables = [r.tableName for r in spark.sql("SHOW TABLES").collect() if not r.isTemporary]
 for t in tables:
-    if spark.sql(f"DESCRIBE DETAIL {t}").first().format == "delta":
+    try:
+        is_delta = spark.sql(f"DESCRIBE DETAIL {t}").first().format == "delta"
+    except Exception:
+        is_delta = False  # views, metric views included, have no files
+    if is_delta:
         spark.sql(f"VACUUM {t}")
         print("vacuum", t)
