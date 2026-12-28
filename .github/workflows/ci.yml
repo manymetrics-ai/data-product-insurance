@@ -18,3 +18,4 @@ jobs:
           ref: 8f6d788a7a0c91901d1eef2719dcb498dd20a7d3   # standards.lock.yaml, v1.0.0
           path: _standards
       - run: python _standards/ci/check_pinned.py --standards _standards --product .
+      - run: python 10_product/insurance/ingest/checks.py 10_product/insurance/ingest/sfcr_cells.csv

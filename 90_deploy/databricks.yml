@@ -24,3 +24,18 @@ targets:
       catalog: workspace
       schema: data_product_insurance
       landing_volume: landing
+
+resources:
+  jobs:
+    insurance_bronze_sfcr:
+      name: insurance_bronze_sfcr
+      description: "DS-9. Loads figures extracted from public SFCR reports into Bronze after the extraction checks; failed cells go to quarantine. Serverless."
+      tags:
+        product: data_product_insurance
+      tasks:
+        - task_key: load_bronze_sfcr
+          notebook_task:
+            notebook_path: ../10_product/insurance/bronze/load_bronze_sfcr.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
