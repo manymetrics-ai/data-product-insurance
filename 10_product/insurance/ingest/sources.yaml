@@ -21,6 +21,7 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2023: https://corporativo.sanitas.es/wp-content/uploads/2024/04/SFCR-SANITAS-2023-completo.pdf
       2024: https://corporativo.sanitas.es/wp-content/uploads/2025/04/Sanitas-Seguros_SFCR-2024.pdf
       2025: https://corporativo.sanitas.es/wp-content/uploads/2026/04/IERSFCRCertificado.pdf
+    text_layer: false  # 2024 and 2025 fully scanned; 2023 only 4 of 105 pages with text (checked 2026-12-28)
   - entity: ASISA, Asistencia Sanitaria Interprovincial de Seguros, S.A.U.
     note: not to be confused with Asistencia Sanitaria Colegial (another insurer)
     listing: https://www.asisa.es/que-es-asisa/informes
@@ -29,6 +30,7 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2023: null  # the site links the group report for 2023; solo report not published at the expected paths. Use 2023 comparatives in the 2024 report
       2024: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2024.pdf
       2025: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2025.pdf
+    text_layer: probably_false  # 2025 has ~1,400 image streams and no visible font; to confirm
   - entity: DKV Seguros y Reaseguros, S.A.E.
     listing: https://dkv.es/corporativo
     legal_notice: null  # site under maintenance on 2026-12-27
@@ -36,6 +38,7 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2023: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-dkv-2023.pdf
       2024: null  # site under maintenance on 2026-12-28; 2024 comparatives available in the 2025 report
       2025: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-2025-DKV.pdf
+    text_layer: true  # per search-engine text; to confirm on extraction
   - entity: MAPFRE España, Compañía de Seguros y Reaseguros, S.A.
     listing: https://www.mapfre.com/en/financial-information/
     legal_notice: null
