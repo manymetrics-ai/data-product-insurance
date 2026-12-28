@@ -34,6 +34,12 @@ DATASETS = [
   "    ROUND(MEASURE(market_solvency_ratio_aggregate) * 100, 1) AS solvency_pct",
   f"  FROM {S}.metric_market_annual GROUP BY ALL)",
   "SELECT * FROM i UNION ALL SELECT * FROM m")),
+ ("ds_evo", "Entidades 2024 y 2025", q(
+  "SELECT insurer, perimeter, CAST(reference_year AS STRING) AS reference_year,",
+  "  ROUND(MEASURE(accounting_combined_ratio) * 100, 1) AS accounting_cr_pct,",
+  "  ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,",
+  "  ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct",
+  f"FROM {S}.metric_insurer_annual", "WHERE reference_year IN (2024, 2025)", "GROUP BY ALL")),
  ("ds_lob", "Detalle por línea de negocio", q(
   "WITH l AS (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,",
   "  ROUND(MEASURE(gross_direct_premiums_written), 0) AS gross_premiums,",
@@ -61,22 +67,25 @@ def counter(name, ds, field, title, desc, x, y):
         "fields": [{"name": f"max({field})", "expression": f"MAX(`{field}`)"}]}}],
         "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": f"max({field})", "displayName": title, "format": fmt()}},
         "frame": {"showTitle": True, "title": title, "showDescription": True, "description": desc}}}, "position": {"x": x, "y": y, "width": 1, "height": 3}}
-def bar(name, ds, x_field, y_field, title, desc, x, y, w=2, color=None, xt="Entidad", yt="%"):
-    fields = [{"name": x_field, "expression": f"`{x_field}`"}, {"name": y_field, "expression": f"`{y_field}`"}]
+def bar(name, ds, x_field, y_field, title, desc, x, y, w=2, color=None, xt="Entidad", yt="%", grouped=False, total=False):
+    y_name = f"sum({y_field})" if total else y_field
+    fields = [{"name": x_field, "expression": f"`{x_field}`"}, {"name": y_name, "expression": f"SUM(`{y_field}`)" if total else f"`{y_field}`"}]
     enc = {"x": {"fieldName": x_field, "scale": {"type": "categorical"}, "displayName": xt, "axis": {"title": xt}},
-           "y": {"fieldName": y_field, "scale": {"type": "quantitative"}, "displayName": yt, "axis": {"title": yt}, "format": fmt()},
+           "y": {"fieldName": y_name, "scale": {"type": "quantitative"}, "displayName": yt, "axis": {"title": yt}, "format": fmt()},
            "label": {"show": True}}
     if color:
         fields.append({"name": color[0], "expression": f"`{color[0]}`"})
         enc["color"] = {"fieldName": color[0], "scale": {"type": "categorical"}, "displayName": color[1]}
-    return {"widget": {"name": name, "queries": [{"name": "main_query", "query": {"datasetName": ds, "disaggregated": True, "fields": fields}}],
-        "spec": {"version": 3, "widgetType": "bar", "encodings": enc, "frame": {"showTitle": True, "title": title, "showDescription": True, "description": desc}}},
+    spec = {"version": 3, "widgetType": "bar", "encodings": enc, "frame": {"showTitle": True, "title": title, "showDescription": True, "description": desc}}
+    if grouped: spec["mark"] = {"layout": "group"}
+    return {"widget": {"name": name, "queries": [{"name": "main_query", "query": {"datasetName": ds, "disaggregated": not total, "fields": fields}}],
+        "spec": spec},
         "position": {"x": x, "y": y, "width": w, "height": 6}}
 def col(field, title, kind):
-    return {"fieldName": field, "title": title, "type": "float" if kind == "number" else "string", "displayAs": kind, "visible": True,
-            "alignContent": "right" if kind == "number" else "left", "order": 100000, "allowSearch": False, "allowHTML": False,
+    return {"fieldName": field, "title": title, "type": {"number": "float", "integer": "integer"}.get(kind, "string"), "displayAs": "number" if kind in ("number", "integer") else kind, "visible": True,
+            "alignContent": "right" if kind in ("number", "integer") else "left", "order": 100000, "allowSearch": False, "allowHTML": False,
             "booleanValues": ["false", "true"], "highlightLinks": False, "linkOpenInNewTab": True, "preserveWhitespace": False,
-            "useMonospaceFont": False, **({"numberFormat": "0.0"} if kind == "number" else {})}
+            "useMonospaceFont": False, **({"numberFormat": "0.0"} if kind == "number" else {"numberFormat": "0"} if kind == "integer" else {})}
 def table(name, ds, cols, title, desc, x, y, w=6, h=8):
     return {"widget": {"name": name, "queries": [{"name": "main_query", "query": {"datasetName": ds, "disaggregated": True,
         "fields": [{"name": c[0], "expression": f"`{c[0]}`"} for c in cols]}}],
@@ -109,18 +118,18 @@ p2 = [text("t2", "# Detalle por línea de negocio\nPlantilla S.05.01 de cada ent
       filt("f2y", "reference_year", "Año", ["ds_lob"], 0, 2, YEAR_DEFAULT),
       filt("f2i", "insurer", "Entidad", ["ds_lob"], 2, 2, multi=True),
       filt("f2l", "line_of_business", "Línea de negocio", ["ds_lob"], 4, 2, multi=True),
-      table("tb2", "ds_lob", [("insurer", "Entidad", "string"), ("line_of_business", "Línea de negocio", "string"), ("gross_premiums", "Primas brutas (miles de €)", "number"),
+      table("tb2", "ds_lob", [("insurer", "Entidad", "string"), ("line_of_business", "Línea de negocio", "string"), ("gross_premiums", "Primas brutas (miles de €)", "integer"),
             ("growth_pct", "Crecimiento (%)", "number"), ("cr_pct", "Ratio combinado neto (%)", "number"), ("cr_note", "Observación", "string")],
             "Primas, crecimiento y ratio combinado por entidad y línea", "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas. «No significativo»: primas imputadas netas negativas o menores de 1 millón de euros; el cálculo completo sigue en la vista de métricas", 0, 3)]
 p3 = [text("t3", "# Evolución 2024-2025\nMisma medida en los dos años para cada entidad. " + NOTE, 0, 0, 6, 2),
-      filt("f3p", "perimeter", "Perímetro", ["ds_ins"], 0, 2, multi=True),
-      bar("b31", "ds_ins", "insurer", "sfcr_cr_pct", "Ratio combinado neto, S.05.01 (%)", "Por año", 0, 3, w=3, color=("reference_year", "Año")),
-      bar("b32", "ds_ins", "insurer", "solvency_pct", "Ratio de solvencia (%)", "Por año. Mínimo legal: 100 %", 3, 3, w=3, color=("reference_year", "Año")),
-      bar("b33", "ds_ins", "insurer", "accounting_cr_pct", "Ratio combinado contable, DGSFP (%)", "Por año. Medida contable, no se compara con la S.05.01", 0, 9, w=3, color=("reference_year", "Año"))]
+      filt("f3p", "perimeter", "Perímetro", ["ds_evo"], 0, 2, multi=True),
+      bar("b31", "ds_evo", "insurer", "sfcr_cr_pct", "Ratio combinado neto, S.05.01 (%)", "2024 y 2025. DKV pendiente", 0, 3, w=3, color=("reference_year", "Año"), grouped=True),
+      bar("b32", "ds_evo", "insurer", "solvency_pct", "Ratio de solvencia (%)", "2024 y 2025. Mínimo legal: 100 %", 3, 3, w=3, color=("reference_year", "Año"), grouped=True),
+      bar("b33", "ds_evo", "insurer", "accounting_cr_pct", "Ratio combinado contable, DGSFP (%)", "2024 y 2025. Medida contable, no se compara con la S.05.01", 0, 9, w=3, color=("reference_year", "Año"), grouped=True)]
 p4 = [text("t4", "# Calidad y trazabilidad\nCada cifra de los informes lleva su fuente, página, método de extracción y estado de validación. Las filas que no pasan los controles van a cuarentena y no entran en Gold.", 0, 0, 6, 2),
-      bar("b41", "ds_quality", "validation_status", "cells", "Cifras por estado de validación", "passed: pasa los controles; reviewed: corregida tras un control, con nota; unchecked: sin control que la cubra", 0, 2, w=3, xt="Estado", yt="Cifras"),
-      bar("b42", "ds_quality", "extraction_method", "cells", "Cifras por método de extracción", "pdf_text: texto del PDF; ocr_model: lectura visual por modelo de IA, validada por controles", 3, 2, w=3, xt="Método", yt="Cifras"),
-      table("tb4", "ds_quarantine", [("source", "Fuente", "string"), ("row_count", "Filas en cuarentena", "number")], "Filas en cuarentena por fuente", "Se revisan antes de la siguiente carga", 0, 8, w=3, h=4)]
+      bar("b41", "ds_quality", "validation_status", "cells", "Cifras por estado de validación", "passed: pasa los controles; reviewed: corregida tras un control, con nota; unchecked: sin control que la cubra", 0, 2, w=3, xt="Estado", yt="Cifras", total=True),
+      bar("b42", "ds_quality", "extraction_method", "cells", "Cifras por método de extracción", "pdf_text: texto del PDF; ocr_model: lectura visual por modelo de IA, validada por controles", 3, 2, w=3, xt="Método", yt="Cifras", total=True),
+      table("tb4", "ds_quarantine", [("source", "Fuente", "string"), ("row_count", "Filas en cuarentena", "integer")], "Filas en cuarentena por fuente", "Se revisan antes de la siguiente carga", 0, 8, w=3, h=4)]
 for w in p4[1:3]: w["widget"]["spec"]["encodings"]["y"]["format"] = {"type": "number-plain", "decimalPlaces": {"type": "exact", "places": 0}}
 
 pages = [("p1", "Posición frente al mercado", p1), ("p2", "Detalle por línea", p2), ("p3", "Evolución 2024-2025", p3), ("p4", "Calidad y trazabilidad", p4)]

@@ -45,6 +45,19 @@
       ]
     },
     {
+      "name": "ds_evo",
+      "displayName": "Entidades 2024 y 2025",
+      "queryLines": [
+        "SELECT insurer, perimeter, CAST(reference_year AS STRING) AS reference_year,\n",
+        "  ROUND(MEASURE(accounting_combined_ratio) * 100, 1) AS accounting_cr_pct,\n",
+        "  ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,\n",
+        "  ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct\n",
+        "FROM workspace.data_product_insurance.metric_insurer_annual\n",
+        "WHERE reference_year IN (2024, 2025)\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
       "name": "ds_lob",
       "displayName": "Detalle por línea de negocio",
       "queryLines": [
@@ -1076,7 +1089,7 @@
                   {
                     "fieldName": "gross_premiums",
                     "title": "Primas brutas (miles de €)",
-                    "type": "float",
+                    "type": "integer",
                     "displayAs": "number",
                     "visible": true,
                     "alignContent": "right",
@@ -1091,7 +1104,7 @@
                     "linkOpenInNewTab": true,
                     "preserveWhitespace": false,
                     "useMonospaceFont": false,
-                    "numberFormat": "0.0"
+                    "numberFormat": "0"
                   },
                   {
                     "fieldName": "growth_pct",
@@ -1193,9 +1206,9 @@
             "name": "f3p",
             "queries": [
               {
-                "name": "f_ds_ins_perimeter",
+                "name": "f_ds_evo_perimeter",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_evo",
                   "disaggregated": false,
                   "fields": [
                     {
@@ -1218,7 +1231,7 @@
                   {
                     "fieldName": "perimeter",
                     "displayName": "Perímetro",
-                    "queryName": "f_ds_ins_perimeter"
+                    "queryName": "f_ds_evo_perimeter"
                   }
                 ]
               },
@@ -1242,7 +1255,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_evo",
                   "disaggregated": true,
                   "fields": [
                     {
@@ -1307,7 +1320,10 @@
                 "showTitle": true,
                 "title": "Ratio combinado neto, S.05.01 (%)",
                 "showDescription": true,
-                "description": "Por año"
+                "description": "2024 y 2025. DKV pendiente"
+              },
+              "mark": {
+                "layout": "group"
               }
             }
           },
@@ -1325,7 +1341,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_evo",
                   "disaggregated": true,
                   "fields": [
                     {
@@ -1390,7 +1406,10 @@
                 "showTitle": true,
                 "title": "Ratio de solvencia (%)",
                 "showDescription": true,
-                "description": "Por año. Mínimo legal: 100 %"
+                "description": "2024 y 2025. Mínimo legal: 100 %"
+              },
+              "mark": {
+                "layout": "group"
               }
             }
           },
@@ -1408,7 +1427,7 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_evo",
                   "disaggregated": true,
                   "fields": [
                     {
@@ -1473,7 +1492,10 @@
                 "showTitle": true,
                 "title": "Ratio combinado contable, DGSFP (%)",
                 "showDescription": true,
-                "description": "Por año. Medida contable, no se compara con la S.05.01"
+                "description": "2024 y 2025. Medida contable, no se compara con la S.05.01"
+              },
+              "mark": {
+                "layout": "group"
               }
             }
           },
@@ -1511,15 +1533,15 @@
                 "name": "main_query",
                 "query": {
                   "datasetName": "ds_quality",
-                  "disaggregated": true,
+                  "disaggregated": false,
                   "fields": [
                     {
                       "name": "validation_status",
                       "expression": "`validation_status`"
                     },
                     {
-                      "name": "cells",
-                      "expression": "`cells`"
+                      "name": "sum(cells)",
+                      "expression": "SUM(`cells`)"
                     }
                   ]
                 }
@@ -1540,7 +1562,7 @@
                   }
                 },
                 "y": {
-                  "fieldName": "cells",
+                  "fieldName": "sum(cells)",
                   "scale": {
                     "type": "quantitative"
                   },
@@ -1583,15 +1605,15 @@
                 "name": "main_query",
                 "query": {
                   "datasetName": "ds_quality",
-                  "disaggregated": true,
+                  "disaggregated": false,
                   "fields": [
                     {
                       "name": "extraction_method",
                       "expression": "`extraction_method`"
                     },
                     {
-                      "name": "cells",
-                      "expression": "`cells`"
+                      "name": "sum(cells)",
+                      "expression": "SUM(`cells`)"
                     }
                   ]
                 }
@@ -1612,7 +1634,7 @@
                   }
                 },
                 "y": {
-                  "fieldName": "cells",
+                  "fieldName": "sum(cells)",
                   "scale": {
                     "type": "quantitative"
                   },
@@ -1702,7 +1724,7 @@
                   {
                     "fieldName": "row_count",
                     "title": "Filas en cuarentena",
-                    "type": "float",
+                    "type": "integer",
                     "displayAs": "number",
                     "visible": true,
                     "alignContent": "right",
@@ -1717,7 +1739,7 @@
                     "linkOpenInNewTab": true,
                     "preserveWhitespace": false,
                     "useMonospaceFont": false,
-                    "numberFormat": "0.0"
+                    "numberFormat": "0"
                   }
                 ]
               },
