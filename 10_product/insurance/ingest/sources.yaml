@@ -5,6 +5,7 @@ version: 1
 checked_on: 2026-12-28
 sfcr:  # Solvency and Financial Condition Reports, solo entity
   - entity: SegurCaixa Adeslas, S.A. de Seguros y Reaseguros
+    dgsfp_key: C0124
     listing: https://www.segurcaixaadeslas.es/en/corporate-information/solvency-report
     legal_notice: https://www.segurcaixaadeslas.es/en/legal-information
     reports:
@@ -22,6 +23,7 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2024: https://corporativo.sanitas.es/wp-content/uploads/2025/04/Sanitas-Seguros_SFCR-2024.pdf
       2025: https://corporativo.sanitas.es/wp-content/uploads/2026/04/IERSFCRCertificado.pdf
     text_layer: false  # 2024 and 2025 fully scanned; 2023 only 4 of 105 pages with text (checked 2026-12-28)
+    pages_2025: {S.05.01: [92, 93], S.23.01: [100], S.25.01: [101]}  # landscape pages; 2025 report shows reference year only
   - entity: ASISA, Asistencia Sanitaria Interprovincial de Seguros, S.A.U.
     note: not to be confused with Asistencia Sanitaria Colegial (another insurer)
     listing: https://www.asisa.es/que-es-asisa/informes
@@ -30,8 +32,10 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
       2023: null  # the site links the group report for 2023; solo report not published at the expected paths. Use 2023 comparatives in the 2024 report
       2024: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2024.pdf
       2025: https://www.asisa.es/content/dam/wasisa/documentos-web/corporativo/solvencia/asisa-asistencia-sanitaria-interprovincial/informe-situacion-finaciera-y-solvencia-asisa-2025.pdf
-    text_layer: probably_false  # 2025 has ~1,400 image streams and no visible font; to confirm
+    text_layer: false  # confirmed 2026-12-28: 0 of 86 pages with text in 2025
+    pages_2025: {S.05.01: [80], S.23.01: [84], S.25.01: [85]}  # landscape, upside down; values in thousand EUR with 2 decimals
   - entity: DKV Seguros y Reaseguros, S.A.E.
+    dgsfp_key: C0161
     listing: https://dkv.es/corporativo
     legal_notice: null  # site under maintenance on 2026-12-27
     reports:
@@ -51,6 +55,9 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
 market:
   - name: EIOPA insurance statistics (country level, S.05.01 extract, balance sheet, own funds)
     url: https://www.eiopa.europa.eu/tools-and-data/insurance-statistics_en
+  - name: DGSFP Libro de balances y cuentas de Entidades Aseguradoras (1998-2025, zip, per entity; line 17 = Multirriesgo Hogar in statistical-accounting returns)
+    url: https://dgsfp.mineco.gob.es/es/Entidades/balancesycuentas/Paginas/BalancesCuentasEntidadesAseguradorasNew.aspx
+    status: to download with owner approval and confirm non-life technical account by line
   - name: DGSFP/INE Estadística de Seguros Privados y de Previsión Social Complementaria (annual 29041, quarterly 29042)
     url: https://ine.es/dyngs/IOE/operacion.htm?id=1259930989311
 templates:  # public QRTs read from each SFCR
@@ -71,3 +78,12 @@ checks:  # run on every extraction before Bronze is accepted
   - cross_template: net written premiums by line in S.05.01 equal the same figures in S.28.01/S.28.02
   - solvency_identity: eligible own funds / SCR equals the printed solvency ratio to one decimal
   - text_ratio: the solvency ratio quoted in the report text equals the template ratio
+legal_notices:  # read 2026-12-28 (DS-8); not legal advice
+  EIOPA: reproduction authorised without prior permission if EIOPA is acknowledged as source
+  SegurCaixa Adeslas: content is its intellectual property; no exploitation rights granted beyond site use
+  Sanitas: trademarks and signs belong to Sanitas; site use grants no rights
+  ASISA: commercial reproduction, distribution or public communication prohibited without authorisation
+  MAPFRE: notice not located
+  DKV: site under maintenance
+  DGSFP: data come from entities' returns; publication is the entities' responsibility
+  rule: store links and cited figures only; never republish the PDFs
