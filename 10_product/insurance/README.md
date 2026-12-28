@@ -19,6 +19,9 @@ Business questions, contracts, Gold tables and metric views are added story by s
 | `ingest/checks.py` | Extraction checks: line sums, gross to net, expenses, SCR modules, SCR match, own funds, solvency ratio and match with the DGSFP book. CI fails if a cell fails |
 | `ingest/dgsfp_extract.mjs` | Reads the DGSFP book of accounts (Access .mdb) and writes `dgsfp_insurers.csv` |
 | `ingest/dgsfp_insurers.csv` | Every Spanish insurer, 2023 to 2025: non-life technical account (all lines together) and solvency (S.23.01), thousand EUR. Source: DGSFP, Libro de balances y cuentas |
+| `ingest/eiopa_es_nonlife_pce.csv` | Spain, non-life, S.05.01 items 2023 to 2025 from EIOPA insurance statistics (solo, annual), EUR million. Source: EIOPA |
+| `ingest/market_checks.py` | Checks for the DGSFP and EIOPA files; failed rows go to quarantine |
+| `bronze/load_bronze_market.py` | Second task of the same job: writes `bronze_dgsfp_insurer`, `bronze_eiopa_pce` and their quarantine tables |
 | `bronze/load_bronze_sfcr.py` | Databricks job `insurance_bronze_sfcr`: runs the checks and writes `bronze_sfcr_cell` and `quarantine_sfcr_cell` (full replace on each run) |
 
 Deploy and run from `90_deploy`:

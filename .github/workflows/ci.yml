@@ -19,3 +19,4 @@ jobs:
           path: _standards
       - run: python _standards/ci/check_pinned.py --standards _standards --product .
       - run: python 10_product/insurance/ingest/checks.py 10_product/insurance/ingest/sfcr_cells.csv
+      - run: python 10_product/insurance/ingest/market_checks.py 10_product/insurance/ingest/dgsfp_insurers.csv 10_product/insurance/ingest/eiopa_es_nonlife_pce.csv
