@@ -14,13 +14,17 @@ Checks (thousand EUR, tolerance 3 for rounding):
   scr_total          basic SCR + operational + deferred taxes = SCR (S.25.01)
   scr_match          SCR in S.25.01 = SCR in S.23.01
   solvency_ratio     eligible own funds / SCR = printed ratio (S.23.01)
+  dgsfp_match        eligible own funds and SCR equal the DGSFP book (dgsfp_insurers.csv, if present next to the file)
   own_funds          capital + share premium + reconciliation reserve + net DTA = eligible own funds (S.23.01, when all items are present)
 
 Usage:  python checks.py sfcr_cells.csv            (report; exit 1 if any cell fails)
         python checks.py sfcr_cells.csv --write    (also writes the status column)
 """
 import csv
+import os
 import sys
+
+PATH = None
 from collections import defaultdict
 
 TOL = 3.0
@@ -107,6 +111,18 @@ def run(rows):
                     printed = printed / 100 if printed > 10 else printed
                     ok = abs(r - printed) <= 0.006  # printed ratios are rounded
                     mark([(k, x, c) for x in (of, req, ratio)], "solvency_ratio", ok)
+    dg = os.path.join(os.path.dirname(os.path.abspath(PATH)), "dgsfp_insurers.csv") if PATH else ""
+    if dg and os.path.exists(dg):
+        ref = {(x["dgsfp_key"], x["year"]): x for x in load(dg)}
+        for k23, rc, c in list(val):
+            if k23[3] != "S.23.01" or rc not in ("R0540", "R0580"):
+                continue
+            i = val[(k23, rc, c)][0]
+            x = ref.get((rows[i]["dgsfp_key"], rows[i]["reference_year"]))
+            if x:
+                col = "eligible_own_funds_scr" if rc == "R0540" else "scr"
+                ok = abs(float(x[col]) - val[(k23, rc, c)][1]) <= 2
+                results[i].append(("dgsfp_match", ok))
     status = []
     for i, r in enumerate(rows):
         res = results.get(i, [])
@@ -123,7 +139,9 @@ def run(rows):
 
 
 def main():
+    global PATH
     path = sys.argv[1]
+    PATH = path
     rows = load(path)
     status = run(rows)
     counts = defaultdict(int)

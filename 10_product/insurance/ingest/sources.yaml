@@ -57,7 +57,7 @@ market:
     url: https://www.eiopa.europa.eu/tools-and-data/insurance-statistics_en
   - name: DGSFP Libro de balances y cuentas de Entidades Aseguradoras (1998-2025, zip, per entity; line 17 = Multirriesgo Hogar in statistical-accounting returns)
     url: https://dgsfp.mineco.gob.es/es/Entidades/balancesycuentas/Paginas/BalancesCuentasEntidadesAseguradorasNew.aspx
-    status: to download with owner approval and confirm non-life technical account by line
+    status: downloaded 2026-12-28 by the owner; two Access files (2008-2015, 2016-2025). Non-life technical account only for all lines together (RAMO 99), no home line by entity. Solvency S.23.01 for every insurer. Extract in dgsfp_insurers.csv
   - name: DGSFP/INE Estadística de Seguros Privados y de Previsión Social Complementaria (annual 29041, quarterly 29042)
     url: https://ine.es/dyngs/IOE/operacion.htm?id=1259930989311
 templates:  # public QRTs read from each SFCR
