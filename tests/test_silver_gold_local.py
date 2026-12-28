@@ -30,6 +30,7 @@ print(spark.sql("select count(*), sum(cast(restated as int)) from silver_sfcr_va
 import yaml,glob
 for f in sorted(glob.glob(base+'/metric_views/metric_*.yaml')):
     m=yaml.safe_load(open(f)); src=m['source'].split('.')[-1]
+    if not spark.catalog.tableExists(src): print(f.split('/')[-1], 'skipped: built by its own test'); continue
     j=' '.join(f"LEFT JOIN {x['source'].split('.')[-1]} {x['name']} ON {x['on']}" for x in m.get('joins',[]))
     dims=', '.join(f"{d['expr']} AS {d['name']}" for d in m['dimensions'])
     meas=', '.join(f"{x['expr']} AS {x['name']}" for x in m['measures'])

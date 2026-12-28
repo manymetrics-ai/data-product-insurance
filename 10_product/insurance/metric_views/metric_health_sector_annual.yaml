@@ -1,0 +1,32 @@
+# Metric view over fct_health_sector_annual (DS-20, integration with the employability data product).
+version: 1.1
+comment: >-
+  Health sector view that combines two independent data products by year. Insurance: health insurance (S.05.01 line 1,
+  medical expense) premiums, growth with the same insurers in both years and combined ratio of the benchmark insurers.
+  Employability: employment and unemployment of graduates in health (ISCED-F 09), Spain, both sexes, 25 to 34 years,
+  read from the Gold output of the employability product through its data contract. Use only for questions that combine
+  health insurance with employment or graduates in health. It shows context, not cause and effect.
+source: ${catalog}.${schema}.fct_health_sector_annual
+dimensions:
+  - name: reference_year
+    expr: reference_year
+    synonyms: [año, ejercicio]
+measures:
+  - name: health_premiums
+    expr: SUM(health_premiums)
+    comment: Gross direct premiums of the medical expense line, thousand EUR
+    synonyms: [primas de salud, primas de gastos médicos]
+  - name: health_premiums_growth_same_insurers
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(health_premiums_growth_same_insurers) END
+    comment: Growth over the previous year with the insurers present in both years (fraction)
+    synonyms: [crecimiento de primas de salud]
+  - name: health_combined_ratio_net
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(health_combined_ratio_net) END
+    synonyms: [ratio combinado de salud]
+  - name: health_graduates_employment_rate
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(health_graduates_employment_rate) END
+    comment: Employment rate of graduates in health, 25 to 34 years (fraction). Source INE EPA via the employability product
+    synonyms: [empleo de titulados en salud, tasa de empleo sanitaria]
+  - name: health_graduates_unemployment_rate
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(health_graduates_unemployment_rate) END
+    synonyms: [paro de titulados en salud]

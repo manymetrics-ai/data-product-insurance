@@ -41,6 +41,9 @@ inputPorts:
 - name: eiopa
   version: 1.0.0
   contractId: insurance_source_eiopa
+- name: employability_gold
+  version: 1.0.0
+  contractId: employability_output
 outputPorts:
 - name: gold
   description: Gold facts, metric views, dashboard and Genie agent

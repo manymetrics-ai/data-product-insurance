@@ -16,7 +16,7 @@ spark.sql(f"USE {catalog}.{schema}")
 
 # COMMAND ----------
 
-year_tables = ["silver_sfcr_value", "fct_insurer_lob_annual", "fct_insurer_annual", "fct_market_annual"]
+year_tables = ["silver_sfcr_value", "fct_insurer_lob_annual", "fct_insurer_annual", "fct_market_annual", "fct_health_sector_annual"]
 for t in year_tables:
     last = spark.sql(f"SELECT MAX(reference_year) AS y FROM {t}").first().y
     if last is not None:

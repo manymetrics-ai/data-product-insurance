@@ -92,7 +92,8 @@ odps = {"apiVersion": "v1.1.0", "kind": "DataProduct", "id": "insurance_benchmar
     "constraints": [{"constraint": "Never call line 7 home insurance."},
                     {"constraint": "Do not mix the DGSFP accounting combined ratio with the S.05.01 combined ratio without naming both."},
                     {"constraint": "Say when a figure does not exist instead of estimating it."}]},
-  "inputPorts": [{"name": n, "version": "1.0.0", "contractId": f"insurance_source_{n}"} for n in ("sfcr", "dgsfp", "eiopa")],
+  "inputPorts": [{"name": n, "version": "1.0.0", "contractId": f"insurance_source_{n}"} for n in ("sfcr", "dgsfp", "eiopa")]
+                + [{"name": "employability_gold", "version": "1.0.0", "contractId": "employability_output"}],
   "outputPorts": [{"name": "gold", "description": "Gold facts, metric views, dashboard and Genie agent", "type": "tables", "version": "1.0.0", "contractId": "insurance_output_gold"}],
   "team": {"name": "manymetrics.ai"},
   "support": [{"channel": "issues", "url": "https://github.com/manymetrics-ai/data-product-insurance/issues"}],

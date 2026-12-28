@@ -67,12 +67,21 @@ resources:
               schema: ${var.schema}
         - task_key: create_metric_views
           depends_on:
-            - task_key: build_silver_gold
+            - task_key: build_health_sector
           notebook_task:
             notebook_path: ../10_product/insurance/metric_views/create_metric_views.py
             base_parameters:
               catalog: ${var.catalog}
               schema: ${var.schema}
+        - task_key: build_health_sector
+          depends_on:
+            - task_key: build_silver_gold
+          notebook_task:
+            notebook_path: ../10_product/insurance/cross_domain/build_health_sector.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+              employability_schema: data_product_employability
         - task_key: housekeeping
           depends_on:
             - task_key: create_metric_views
