@@ -1,0 +1,221 @@
+# Data contract (ODCS v3.2.0) of the Gold layer (DS-11). Status draft until the owner approves it.
+apiVersion: v3.2.0
+kind: DataContract
+id: insurance_output_gold
+name: Insurance benchmark, Gold
+version: 1.0.0
+status: draft
+domain: insurance
+description:
+  purpose: 'Indicators of the Spanish health and non-life insurance benchmark: growth,
+    combined ratio and solvency against peers and the market.'
+  usage: Output contract of the Gold layer. Consumed by the dashboard and the Genie
+    agent.
+  limitations: 'Sources: SFCR reports of each insurer (S.05.01, S.23.01, S.25.01),
+    DGSFP book of accounts, EIOPA insurance statistics. Accounting (DGSFP) and Solvency
+    II (S.05.01) measures have different perimeters and are not mixed in one card.
+    Figures read from scanned PDFs carry extraction_method ocr_model in Silver.'
+tags:
+- insurance
+- benchmark
+- gold
+servers:
+- server: dev
+  type: databricks
+  host: https://dbc-603e49c2-97a5.cloud.databricks.com
+  catalog: workspace
+  schema: data_product_insurance
+schema:
+- name: fct_insurer_lob_annual
+  physicalName: fct_insurer_lob_annual
+  physicalType: table
+  businessName: Premiums, claims and expenses by insurer, year and line of business
+  description: S.05.01 detail by line. Line 7 is Fire and other damage to property,
+    never home. Thousand EUR.
+  dataGranularityDescription: One row per insurer, reference year and line of business
+  properties:
+  - name: dgsfp_key
+    logicalType: string
+    physicalType: string
+    description: DGSFP register key of the insurer
+    required: true
+  - name: reference_year
+    logicalType: integer
+    physicalType: int
+    description: Reference year
+    required: true
+  - name: lob_code
+    logicalType: string
+    physicalType: string
+    description: Solvency II line of business (1 to 16), see dim_line_of_business
+    required: true
+  - name: lob_family
+    logicalType: string
+    physicalType: string
+    description: health, motor, property, liability or other
+  - name: gross_direct_premiums_written
+    logicalType: number
+    physicalType: double
+    description: S.05.01 R0110
+  - name: net_premiums_written
+    logicalType: number
+    physicalType: double
+    description: S.05.01 R0200
+  - name: net_premiums_earned
+    logicalType: number
+    physicalType: double
+    description: S.05.01 R0300
+  - name: net_claims_incurred
+    logicalType: number
+    physicalType: double
+    description: S.05.01 R0400
+  - name: expenses_incurred
+    logicalType: number
+    physicalType: double
+    description: S.05.01 R0550
+  - name: combined_ratio_net
+    logicalType: number
+    physicalType: double
+    description: (net claims + expenses incurred) / net premiums earned
+  - name: gross_premiums_growth
+    logicalType: number
+    physicalType: double
+    description: Gross direct premiums written over the previous year, minus 1
+- name: fct_insurer_annual
+  physicalName: fct_insurer_annual
+  physicalType: table
+  businessName: Insurer totals, accounting measure and solvency
+  description: 'Committee cards: DGSFP accounting measure for growth and combined
+    ratio; S.05.01 total combined ratio; solvency from S.23.01. Thousand EUR.'
+  dataGranularityDescription: One row per insurer and reference year
+  properties:
+  - name: dgsfp_key
+    logicalType: string
+    physicalType: string
+    description: DGSFP register key
+    required: true
+  - name: short_name
+    logicalType: string
+    physicalType: string
+    description: Insurer short name
+    required: true
+  - name: perimeter
+    logicalType: string
+    physicalType: string
+    description: health or multiline
+  - name: reference_year
+    logicalType: integer
+    physicalType: int
+    description: Reference year
+    required: true
+  - name: nl_direct_premiums_written
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: non-life direct premiums written (all lines, includes
+      funeral)'
+  - name: nl_premiums_earned_net
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: net premiums earned'
+  - name: accounting_combined_ratio
+    logicalType: number
+    physicalType: double
+    description: (net claims + net operating expenses + other technical expenses -
+      other technical income) / net premiums earned
+  - name: accounting_premiums_growth
+    logicalType: number
+    physicalType: double
+    description: Accounting premiums over the previous year, minus 1
+  - name: sfcr_gross_direct_premiums_written
+    logicalType: number
+    physicalType: double
+    description: S.05.01 total R0110
+  - name: sfcr_net_premiums_earned
+    logicalType: number
+    physicalType: double
+    description: S.05.01 total R0300
+  - name: sfcr_net_claims_incurred
+    logicalType: number
+    physicalType: double
+    description: S.05.01 total R0400
+  - name: sfcr_total_expenses
+    logicalType: number
+    physicalType: double
+    description: S.05.01 total R1300, or R0550 + R1210
+  - name: sfcr_combined_ratio_net
+    logicalType: number
+    physicalType: double
+    description: (net claims + total expenses) / net premiums earned
+  - name: eligible_own_funds_scr
+    logicalType: number
+    physicalType: double
+    description: S.23.01 R0540
+  - name: scr
+    logicalType: number
+    physicalType: double
+    description: S.23.01 R0580
+  - name: mcr
+    logicalType: number
+    physicalType: double
+    description: S.23.01 R0600
+  - name: solvency_ratio
+    logicalType: number
+    physicalType: double
+    description: Eligible own funds / SCR
+  - name: capital_buffer_over_minimum
+    logicalType: number
+    physicalType: double
+    description: Solvency ratio minus 1 (the legal minimum is 100 % of SCR)
+- name: fct_market_annual
+  physicalName: fct_market_annual
+  physicalType: table
+  businessName: Spanish market, non-life
+  description: 'Market reference. DGSFP: all insurers in the book of accounts. EIOPA:
+    Spain, non-life, S.05.01 items. Thousand EUR.'
+  dataGranularityDescription: One row per reference year
+  properties:
+  - name: reference_year
+    logicalType: integer
+    physicalType: int
+    description: Reference year
+    required: true
+  - name: dgsfp_nl_direct_premiums_written
+    logicalType: number
+    physicalType: double
+    description: Sum of non-life direct premiums written
+  - name: dgsfp_premiums_growth
+    logicalType: number
+    physicalType: double
+    description: Over the previous year, minus 1
+  - name: dgsfp_accounting_combined_ratio
+    logicalType: number
+    physicalType: double
+    description: Aggregate accounting combined ratio
+  - name: dgsfp_entities_nonlife
+    logicalType: integer
+    physicalType: int
+    description: Insurers with non-life premiums
+  - name: dgsfp_solvency_ratio_aggregate
+    logicalType: number
+    physicalType: double
+    description: Sum of eligible own funds / sum of SCR
+  - name: dgsfp_solvency_ratio_median
+    logicalType: number
+    physicalType: double
+    description: Median solvency ratio (includes small, highly capitalised mutuals)
+  - name: dgsfp_entities_solvency
+    logicalType: integer
+    physicalType: int
+    description: Insurers with SCR
+  - name: eiopa_gross_direct_premiums_written
+    logicalType: number
+    physicalType: double
+    description: EIOPA R0110, Spain, non-life
+  - name: eiopa_premiums_growth
+    logicalType: number
+    physicalType: double
+    description: Over the previous year, minus 1
+  - name: eiopa_combined_ratio_net
+    logicalType: number
+    physicalType: double
+    description: (R0400 + R1300, or R0550 + R1210) / R0300

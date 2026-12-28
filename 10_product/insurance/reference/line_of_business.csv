@@ -1,0 +1,17 @@
+lob_code,s0501_column,name_en,name_es,family,note
+1,C0010,Medical expense insurance,Seguro de gastos médicos,health,
+2,C0020,Income protection insurance,Seguro de protección de ingresos,health,
+3,C0030,Workers' compensation insurance,Seguro de accidentes laborales,health,
+4,C0040,Motor vehicle liability insurance,Seguro de responsabilidad civil de vehículos automóviles,motor,
+5,C0050,Other motor insurance,Otro seguro de vehículos automóviles,motor,
+6,C0060,"Marine, aviation and transport insurance","Seguro marítimo, de aviación y transporte",other,
+7,C0070,Fire and other damage to property insurance,Seguro de incendio y otros daños a los bienes,property,"Not the same as the DGSFP home line (ramo 17, Multirriesgo Hogar): it also includes commerce, communities and industry. Never label it as home"
+8,C0080,General liability insurance,Seguro de responsabilidad civil general,liability,
+9,C0090,Credit and suretyship insurance,Seguro de crédito y caución,other,
+10,C0100,Legal expenses insurance,Seguro de defensa jurídica,other,
+11,C0110,Assistance,Seguro de asistencia,other,
+12,C0120,Miscellaneous financial loss,Pérdidas pecuniarias diversas,other,
+13,C0130,Non-proportional health reinsurance,Reaseguro no proporcional de enfermedad,health,
+14,C0140,Non-proportional casualty reinsurance,Reaseguro no proporcional de responsabilidad civil por daños,liability,
+15,C0150,"Non-proportional marine, aviation and transport reinsurance","Reaseguro no proporcional marítimo, de aviación y transporte",other,
+16,C0160,Non-proportional property reinsurance,Reaseguro no proporcional de daños a los bienes,property,

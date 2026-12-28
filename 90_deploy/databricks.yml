@@ -45,3 +45,12 @@ resources:
             base_parameters:
               catalog: ${var.catalog}
               schema: ${var.schema}
+        - task_key: build_silver_gold
+          depends_on:
+            - task_key: load_bronze_sfcr
+            - task_key: load_bronze_market
+          notebook_task:
+            notebook_path: ../10_product/insurance/silver_gold/build_silver_gold.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}

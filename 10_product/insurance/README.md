@@ -30,3 +30,12 @@ Deploy and run from `90_deploy`:
 databricks bundle deploy -t dev
 databricks bundle run insurance_bronze_sfcr -t dev
 ```
+
+## Silver and Gold (DS-11 to DS-13)
+
+| File | What it is |
+|---|---|
+| `reference/line_of_business.csv` | The 16 Solvency II non-life lines with their S.05.01 column, names in English and Spanish and family. Line 7 is never labelled as home |
+| `reference/insurer.csv` | The five insurers of the benchmark with their DGSFP key and perimeter (health or multiline) |
+| `silver_gold/build_silver_gold.py` | Third task of the job: `dim_line_of_business`, `dim_insurer`, `silver_sfcr_value` (original preferred over comparative, restatements flagged) and Gold `fct_insurer_lob_annual`, `fct_insurer_annual`, `fct_market_annual` |
+| `contracts/output_gold.odcs.yaml` | Data contract of Gold (ODCS v3.2.0, draft) |
