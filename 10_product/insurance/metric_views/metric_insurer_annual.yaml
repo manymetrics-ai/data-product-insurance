@@ -36,7 +36,7 @@ measures:
     synonyms: [ratio combinado contable]
   - name: sfcr_combined_ratio_net
     expr: (SUM(sfcr_net_claims_incurred) + SUM(sfcr_total_expenses)) / NULLIF(SUM(sfcr_net_premiums_earned), 0)
-    comment: Solvency II combined ratio, total non-life (fraction); NULL for insurers without S.05.01 (DKV: 2025 only)
+    comment: Solvency II combined ratio, total non-life (fraction); NULL for insurers without S.05.01 (DKV only 2025)
     synonyms: [ratio combinado, ratio combinado Solvencia II]
   - name: eligible_own_funds
     expr: SUM(eligible_own_funds_scr)
