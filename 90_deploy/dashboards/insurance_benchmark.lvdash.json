@@ -1,0 +1,1721 @@
+{
+  "datasets": [
+    {
+      "name": "ds_ins",
+      "displayName": "Entidades por año",
+      "queryLines": [
+        "SELECT insurer, perimeter, CAST(reference_year AS STRING) AS reference_year,\n",
+        "  ROUND(MEASURE(accounting_premiums_growth) * 100, 1) AS growth_pct,\n",
+        "  ROUND(MEASURE(accounting_combined_ratio) * 100, 1) AS accounting_cr_pct,\n",
+        "  ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,\n",
+        "  ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct,\n",
+        "  ROUND(MEASURE(capital_buffer_over_minimum) * 100, 1) AS buffer_pct\n",
+        "FROM workspace.data_product_insurance.metric_insurer_annual\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_mkt",
+      "displayName": "Mercado por año",
+      "queryLines": [
+        "SELECT CAST(reference_year AS STRING) AS reference_year,\n",
+        "  ROUND(MEASURE(market_premiums_growth_accounting) * 100, 1) AS growth_pct,\n",
+        "  ROUND(MEASURE(market_combined_ratio_s0501) * 100, 1) AS sfcr_cr_pct,\n",
+        "  ROUND(MEASURE(market_solvency_ratio_aggregate) * 100, 1) AS solvency_pct,\n",
+        "  ROUND(MEASURE(market_solvency_ratio_median) * 100, 1) AS solvency_median_pct\n",
+        "FROM workspace.data_product_insurance.metric_market_annual\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_bar",
+      "displayName": "Entidades y mercado",
+      "queryLines": [
+        "WITH i AS (SELECT insurer AS entity, 'Entidad' AS entity_type, CAST(reference_year AS STRING) AS reference_year,\n",
+        "    ROUND(MEASURE(accounting_premiums_growth) * 100, 1) AS growth_pct,\n",
+        "    ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,\n",
+        "    ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct\n",
+        "  FROM workspace.data_product_insurance.metric_insurer_annual GROUP BY ALL),\n",
+        "m AS (SELECT 'Mercado' AS entity, 'Mercado' AS entity_type, CAST(reference_year AS STRING) AS reference_year,\n",
+        "    ROUND(MEASURE(market_premiums_growth_accounting) * 100, 1) AS growth_pct,\n",
+        "    ROUND(MEASURE(market_combined_ratio_s0501) * 100, 1) AS sfcr_cr_pct,\n",
+        "    ROUND(MEASURE(market_solvency_ratio_aggregate) * 100, 1) AS solvency_pct\n",
+        "  FROM workspace.data_product_insurance.metric_market_annual GROUP BY ALL)\n",
+        "SELECT * FROM i UNION ALL SELECT * FROM m"
+      ]
+    },
+    {
+      "name": "ds_lob",
+      "displayName": "Detalle por línea de negocio",
+      "queryLines": [
+        "SELECT * FROM (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,\n",
+        "  ROUND(MEASURE(gross_direct_premiums_written), 0) AS gross_premiums,\n",
+        "  ROUND(MEASURE(gross_premiums_growth) * 100, 1) AS growth_pct,\n",
+        "  ROUND(MEASURE(combined_ratio_net) * 100, 1) AS cr_pct\n",
+        "FROM workspace.data_product_insurance.metric_insurer_lob_annual GROUP BY ALL)\n",
+        "WHERE gross_premiums > 0\n",
+        "ORDER BY insurer, gross_premiums DESC"
+      ]
+    },
+    {
+      "name": "ds_quality",
+      "displayName": "Cifras por estado de validación",
+      "queryLines": [
+        "SELECT entity, template, validation_status, extraction_method, COUNT(*) AS cells\n",
+        "FROM workspace.data_product_insurance.bronze_sfcr_cell\n",
+        "GROUP BY ALL"
+      ]
+    },
+    {
+      "name": "ds_quarantine",
+      "displayName": "Filas en cuarentena",
+      "queryLines": [
+        "SELECT 'Informes SFCR' AS source, COUNT(*) AS row_count FROM workspace.data_product_insurance.quarantine_sfcr_cell\n",
+        "UNION ALL SELECT 'DGSFP', COUNT(*) FROM workspace.data_product_insurance.quarantine_dgsfp_insurer\n",
+        "UNION ALL SELECT 'EIOPA', COUNT(*) FROM workspace.data_product_insurance.quarantine_eiopa_pce"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "p1",
+      "displayName": "Posición frente al mercado",
+      "layout": [
+        {
+          "widget": {
+            "name": "t1",
+            "textbox_spec": "# Posición frente al mercado\nSeguros de salud y no vida en España. Cada indicador de la entidad se muestra junto a la referencia del mercado con la misma medida. Fuentes: informes SFCR de cada entidad, libro de balances y cuentas de la DGSFP, estadísticas de EIOPA. Miles de euros salvo indicación."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f1y",
+            "queries": [
+              {
+                "name": "f_ds_ins_reference_year",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    },
+                    {
+                      "name": "reference_year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "f_ds_mkt_reference_year",
+                "query": {
+                  "datasetName": "ds_mkt",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    },
+                    {
+                      "name": "reference_year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              },
+              {
+                "name": "f_ds_bar_reference_year",
+                "query": {
+                  "datasetName": "ds_bar",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    },
+                    {
+                      "name": "reference_year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "reference_year",
+                    "displayName": "Año",
+                    "queryName": "f_ds_ins_reference_year"
+                  },
+                  {
+                    "fieldName": "reference_year",
+                    "displayName": "Año",
+                    "queryName": "f_ds_mkt_reference_year"
+                  },
+                  {
+                    "fieldName": "reference_year",
+                    "displayName": "Año",
+                    "queryName": "f_ds_bar_reference_year"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Año"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "2025"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "f1i",
+            "queries": [
+              {
+                "name": "f_ds_ins_insurer",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "insurer_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "insurer",
+                    "displayName": "Entidad",
+                    "queryName": "f_ds_ins_insurer"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entidad"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "SegurCaixa Adeslas"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "k1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(growth_pct)",
+                      "expression": "MAX(`growth_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(growth_pct)",
+                  "displayName": "Crecimiento de primas (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Crecimiento de primas (%)",
+                "showDescription": true,
+                "description": "Entidad · contabilidad DGSFP"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mkt",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(growth_pct)",
+                      "expression": "MAX(`growth_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(growth_pct)",
+                  "displayName": "Crecimiento del mercado (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Crecimiento del mercado (%)",
+                "showDescription": true,
+                "description": "Mercado · contabilidad DGSFP"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(sfcr_cr_pct)",
+                      "expression": "MAX(`sfcr_cr_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(sfcr_cr_pct)",
+                  "displayName": "Ratio combinado (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio combinado (%)",
+                "showDescription": true,
+                "description": "Entidad · S.05.01"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mkt",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(sfcr_cr_pct)",
+                      "expression": "MAX(`sfcr_cr_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(sfcr_cr_pct)",
+                  "displayName": "Ratio combinado del mercado (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio combinado del mercado (%)",
+                "showDescription": true,
+                "description": "Mercado · EIOPA, S.05.01"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(solvency_pct)",
+                      "expression": "MAX(`solvency_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(solvency_pct)",
+                  "displayName": "Ratio de solvencia (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio de solvencia (%)",
+                "showDescription": true,
+                "description": "Entidad · S.23.01"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "k6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_mkt",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "max(solvency_pct)",
+                      "expression": "MAX(`solvency_pct`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "max(solvency_pct)",
+                  "displayName": "Solvencia del mercado (%)",
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Solvencia del mercado (%)",
+                "showDescription": true,
+                "description": "Mercado · agregado ponderado, DGSFP"
+              }
+            }
+          },
+          "position": {
+            "x": 5,
+            "y": 3,
+            "width": 1,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "b1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_bar",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "entity",
+                      "expression": "`entity`"
+                    },
+                    {
+                      "name": "growth_pct",
+                      "expression": "`growth_pct`"
+                    },
+                    {
+                      "name": "entity_type",
+                      "expression": "`entity_type`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "entity",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "growth_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "entity_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Tipo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Crecimiento de primas de no vida (%)",
+                "showDescription": true,
+                "description": "Contabilidad DGSFP. Mercado: todas las entidades del libro"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_bar",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "entity",
+                      "expression": "`entity`"
+                    },
+                    {
+                      "name": "sfcr_cr_pct",
+                      "expression": "`sfcr_cr_pct`"
+                    },
+                    {
+                      "name": "entity_type",
+                      "expression": "`entity_type`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "entity",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "sfcr_cr_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "entity_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Tipo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio combinado neto, total no vida (%)",
+                "showDescription": true,
+                "description": "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero. DKV pendiente"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 6,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_bar",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "entity",
+                      "expression": "`entity`"
+                    },
+                    {
+                      "name": "solvency_pct",
+                      "expression": "`solvency_pct`"
+                    },
+                    {
+                      "name": "entity_type",
+                      "expression": "`entity_type`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "entity",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "solvency_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "entity_type",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Tipo"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio de solvencia (%)",
+                "showDescription": true,
+                "description": "Fondos propios admisibles / SCR. Mínimo legal: 100 %. Mercado: agregado ponderado"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "n1",
+            "textbox_spec": "Nota: la mediana de solvencia del mercado incluye muchas mutualidades pequeñas con capital muy alto; por eso la referencia es el agregado ponderado."
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "p2",
+      "displayName": "Detalle por línea",
+      "layout": [
+        {
+          "widget": {
+            "name": "t2",
+            "textbox_spec": "# Detalle por línea de negocio\nPlantilla S.05.01 de cada entidad. La línea 7 es «Incendio y otros daños a los bienes»: no equivale a hogar. Fuentes: informes SFCR de cada entidad, libro de balances y cuentas de la DGSFP, estadísticas de EIOPA. Miles de euros salvo indicación."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f2y",
+            "queries": [
+              {
+                "name": "f_ds_lob_reference_year",
+                "query": {
+                  "datasetName": "ds_lob",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    },
+                    {
+                      "name": "reference_year_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-single-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "reference_year",
+                    "displayName": "Año",
+                    "queryName": "f_ds_lob_reference_year"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Año"
+              },
+              "selection": {
+                "defaultSelection": {
+                  "values": {
+                    "dataType": "STRING",
+                    "values": [
+                      {
+                        "value": "2025"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "f2i",
+            "queries": [
+              {
+                "name": "f_ds_lob_insurer",
+                "query": {
+                  "datasetName": "ds_lob",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "insurer_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "insurer",
+                    "displayName": "Entidad",
+                    "queryName": "f_ds_lob_insurer"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Entidad"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "f2l",
+            "queries": [
+              {
+                "name": "f_ds_lob_line_of_business",
+                "query": {
+                  "datasetName": "ds_lob",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "line_of_business",
+                      "expression": "`line_of_business`"
+                    },
+                    {
+                      "name": "line_of_business_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "line_of_business",
+                    "displayName": "Línea de negocio",
+                    "queryName": "f_ds_lob_line_of_business"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Línea de negocio"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "tb2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_lob",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "line_of_business",
+                      "expression": "`line_of_business`"
+                    },
+                    {
+                      "name": "gross_premiums",
+                      "expression": "`gross_premiums`"
+                    },
+                    {
+                      "name": "growth_pct",
+                      "expression": "`growth_pct`"
+                    },
+                    {
+                      "name": "cr_pct",
+                      "expression": "`cr_pct`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "condensed": true,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "withRowNumber": false,
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "insurer",
+                    "title": "Entidad",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "alignContent": "left",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false
+                  },
+                  {
+                    "fieldName": "line_of_business",
+                    "title": "Línea de negocio",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "alignContent": "left",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false
+                  },
+                  {
+                    "fieldName": "gross_premiums",
+                    "title": "Primas brutas (miles de €)",
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "alignContent": "right",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "growth_pct",
+                    "title": "Crecimiento (%)",
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "alignContent": "right",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false,
+                    "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "cr_pct",
+                    "title": "Ratio combinado neto (%)",
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "alignContent": "right",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false,
+                    "numberFormat": "0.0"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Primas, crecimiento y ratio combinado por entidad y línea",
+                "showDescription": true,
+                "description": "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "p3",
+      "displayName": "Evolución 2024-2025",
+      "layout": [
+        {
+          "widget": {
+            "name": "t3",
+            "textbox_spec": "# Evolución 2024-2025\nMisma medida en los dos años para cada entidad. Fuentes: informes SFCR de cada entidad, libro de balances y cuentas de la DGSFP, estadísticas de EIOPA. Miles de euros salvo indicación."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "f3p",
+            "queries": [
+              {
+                "name": "f_ds_ins_perimeter",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": false,
+                  "fields": [
+                    {
+                      "name": "perimeter",
+                      "expression": "`perimeter`"
+                    },
+                    {
+                      "name": "perimeter_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "perimeter",
+                    "displayName": "Perímetro",
+                    "queryName": "f_ds_ins_perimeter"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Perímetro"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 2,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "b31",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "sfcr_cr_pct",
+                      "expression": "`sfcr_cr_pct`"
+                    },
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "insurer",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "sfcr_cr_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "reference_year",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio combinado neto, S.05.01 (%)",
+                "showDescription": true,
+                "description": "Por año"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b32",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "solvency_pct",
+                      "expression": "`solvency_pct`"
+                    },
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "insurer",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "solvency_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "reference_year",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio de solvencia (%)",
+                "showDescription": true,
+                "description": "Por año. Mínimo legal: 100 %"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b33",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_ins",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "insurer",
+                      "expression": "`insurer`"
+                    },
+                    {
+                      "name": "accounting_cr_pct",
+                      "expression": "`accounting_cr_pct`"
+                    },
+                    {
+                      "name": "reference_year",
+                      "expression": "`reference_year`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "insurer",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Entidad",
+                  "axis": {
+                    "title": "Entidad"
+                  }
+                },
+                "y": {
+                  "fieldName": "accounting_cr_pct",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "%",
+                  "axis": {
+                    "title": "%"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 1
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                },
+                "color": {
+                  "fieldName": "reference_year",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Año"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Ratio combinado contable, DGSFP (%)",
+                "showDescription": true,
+                "description": "Por año. Medida contable, no se compara con la S.05.01"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    },
+    {
+      "name": "p4",
+      "displayName": "Calidad y trazabilidad",
+      "layout": [
+        {
+          "widget": {
+            "name": "t4",
+            "textbox_spec": "# Calidad y trazabilidad\nCada cifra de los informes lleva su fuente, página, método de extracción y estado de validación. Las filas que no pasan los controles van a cuarentena y no entran en Gold."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "b41",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "validation_status",
+                      "expression": "`validation_status`"
+                    },
+                    {
+                      "name": "cells",
+                      "expression": "`cells`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "validation_status",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Estado",
+                  "axis": {
+                    "title": "Estado"
+                  }
+                },
+                "y": {
+                  "fieldName": "cells",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Cifras",
+                  "axis": {
+                    "title": "Cifras"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cifras por estado de validación",
+                "showDescription": true,
+                "description": "passed: pasa los controles; reviewed: corregida tras un control, con nota; unchecked: sin control que la cubra"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "b42",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quality",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "extraction_method",
+                      "expression": "`extraction_method`"
+                    },
+                    {
+                      "name": "cells",
+                      "expression": "`cells`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "extraction_method",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Método",
+                  "axis": {
+                    "title": "Método"
+                  }
+                },
+                "y": {
+                  "fieldName": "cells",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Cifras",
+                  "axis": {
+                    "title": "Cifras"
+                  },
+                  "format": {
+                    "type": "number-plain",
+                    "decimalPlaces": {
+                      "type": "exact",
+                      "places": 0
+                    }
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Cifras por método de extracción",
+                "showDescription": true,
+                "description": "pdf_text: texto del PDF; ocr_model: lectura visual por modelo de IA, validada por controles"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 2,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "tb4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ds_quarantine",
+                  "disaggregated": true,
+                  "fields": [
+                    {
+                      "name": "source",
+                      "expression": "`source`"
+                    },
+                    {
+                      "name": "row_count",
+                      "expression": "`row_count`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "condensed": true,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "withRowNumber": false,
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "source",
+                    "title": "Fuente",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "alignContent": "left",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false
+                  },
+                  {
+                    "fieldName": "row_count",
+                    "title": "Filas en cuarentena",
+                    "type": "float",
+                    "displayAs": "number",
+                    "visible": true,
+                    "alignContent": "right",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false,
+                    "numberFormat": "0.0"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Filas en cuarentena por fuente",
+                "showDescription": true,
+                "description": "Se revisan antes de la siguiente carga"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 3,
+            "height": 4
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "LEFT"
+    }
+  }
+}

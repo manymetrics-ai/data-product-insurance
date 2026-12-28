@@ -52,3 +52,11 @@ databricks bundle run insurance_bronze_sfcr -t dev
 | `../../tests/test_silver_gold_local.py` | Local test of the Silver, Gold and metric view SQL with PySpark |
 
 Ratios in the metric views are computed from sums, so a group of insurers gets the premium-weighted value.
+
+## Dashboard (DS-14)
+
+| File | What it is |
+|---|---|
+| `90_deploy/dashboards/build_dashboard.py` | Builds the dashboard definition; edit texts and queries here |
+| `90_deploy/dashboards/insurance_benchmark.lvdash.json` | AI/BI dashboard, four pages, deployed with the bundle |
+| `tests/test_dashboard_queries_local.py` | Local check of the dashboard queries with PySpark |

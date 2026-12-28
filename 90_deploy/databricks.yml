@@ -15,6 +15,10 @@ variables:
     description: Schema of this product only (no shared schemas)
   landing_volume:
     description: Landing Volume (files as downloaded, before Bronze)
+  warehouse_id:
+    description: SQL warehouse that runs the dashboard queries
+    lookup:
+      warehouse: "Serverless Starter Warehouse"
 
 targets:
   dev:
@@ -26,6 +30,12 @@ targets:
       landing_volume: landing
 
 resources:
+  dashboards:
+    insurance_benchmark:
+      display_name: "Benchmark de seguros de salud y no vida"
+      file_path: ./dashboards/insurance_benchmark.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      embed_credentials: true   # DS-14: viewers see the data with the publisher's permissions
   jobs:
     insurance_bronze_sfcr:
       name: insurance_bronze_sfcr
