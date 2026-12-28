@@ -14,8 +14,11 @@ dimensions:
 measures:
   - name: health_premiums
     expr: SUM(health_premiums)
-    comment: Gross direct premiums of the medical expense line, thousand EUR
+    comment: Gross direct premiums of the medical expense line, thousand EUR, of the insurers with data that year (2025 includes DKV, which has no 2024 figure). Never compute growth from this measure; use health_premiums_growth_same_insurers
     synonyms: [primas de salud, primas de gastos médicos]
+  - name: insurers
+    expr: SUM(insurers)
+    comment: Number of insurers included in health_premiums
   - name: health_premiums_growth_same_insurers
     expr: CASE WHEN COUNT(1) = 1 THEN MAX(health_premiums_growth_same_insurers) END
     comment: Growth over the previous year with the insurers present in both years (fraction)
