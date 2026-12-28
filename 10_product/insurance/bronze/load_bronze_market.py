@@ -31,6 +31,7 @@ def write(rows, status, name, numeric):
     pdf["check_status"] = status
     for c in numeric:
         pdf[c] = pd.to_numeric(pdf[c], errors="coerce")
+    pdf = pdf.astype(object).where(pd.notnull(pdf), None)  # empty cells become NULL, not NaN
     df = spark.createDataFrame(pdf).withColumn("load_ts", F.current_timestamp())
     df.filter(~F.col("check_status").startswith("failed")).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{catalog}.{schema}.bronze_{name}")
     df.filter(F.col("check_status").startswith("failed")).write.mode("overwrite").option("overwriteSchema", "true").saveAsTable(f"{catalog}.{schema}.quarantine_{name}")

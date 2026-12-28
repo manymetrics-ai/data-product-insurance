@@ -117,6 +117,22 @@ schema:
     logicalType: number
     physicalType: double
     description: 'DGSFP accounting: net premiums earned'
+  - name: nl_claims_net
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: net claims'
+  - name: nl_operating_expenses_net
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: net operating expenses'
+  - name: nl_other_technical_expenses
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: other technical expenses'
+  - name: nl_other_technical_income
+    logicalType: number
+    physicalType: double
+    description: 'DGSFP accounting: other technical income'
   - name: accounting_combined_ratio
     logicalType: number
     physicalType: double

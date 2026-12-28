@@ -1,0 +1,54 @@
+# Metric view over fct_insurer_annual (committee cards: growth, combined ratio and solvency by insurer).
+# Ratios are computed from sums, so a group of insurers gets the premium-weighted value, never an average of ratios.
+version: 1.1
+comment: >-
+  Spanish health and non-life insurers of the benchmark, one row per insurer and year. Growth and accounting combined
+  ratio come from the DGSFP book of accounts (local accounting, includes funeral insurance). The Solvency II combined
+  ratio comes from template S.05.01 of each SFCR. Solvency from S.23.01. Thousand EUR. Do not mix the accounting and
+  Solvency II measures in one answer without naming both. Sources: SFCR of each insurer, DGSFP.
+source: ${catalog}.${schema}.fct_insurer_annual
+dimensions:
+  - name: insurer
+    expr: short_name
+    synonyms: [aseguradora, entidad, compañía]
+  - name: dgsfp_key
+    expr: dgsfp_key
+    synonyms: [clave DGSFP]
+  - name: perimeter
+    expr: perimeter
+    comment: health (Sanitas, ASISA, DKV) or multiline (SegurCaixa Adeslas, MAPFRE España)
+    synonyms: [perímetro]
+  - name: reference_year
+    expr: reference_year
+    synonyms: [año, ejercicio]
+measures:
+  - name: nonlife_direct_premiums_written
+    expr: SUM(nl_direct_premiums_written)
+    comment: DGSFP accounting, thousand EUR
+    synonyms: [primas No Vida, primas de seguro directo]
+  - name: accounting_premiums_growth
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(accounting_premiums_growth) END
+    comment: Over the previous year (fraction); NULL unless the query fixes one insurer and year
+    synonyms: [crecimiento de primas]
+  - name: accounting_combined_ratio
+    expr: (SUM(nl_claims_net) + SUM(nl_operating_expenses_net) + SUM(COALESCE(nl_other_technical_expenses, 0)) - SUM(COALESCE(nl_other_technical_income, 0))) / NULLIF(SUM(nl_premiums_earned_net), 0)
+    comment: DGSFP accounting combined ratio (fraction)
+    synonyms: [ratio combinado contable]
+  - name: sfcr_combined_ratio_net
+    expr: (SUM(sfcr_net_claims_incurred) + SUM(sfcr_total_expenses)) / NULLIF(SUM(sfcr_net_premiums_earned), 0)
+    comment: Solvency II combined ratio, total non-life (fraction); NULL for insurers without S.05.01 (DKV pending)
+    synonyms: [ratio combinado, ratio combinado Solvencia II]
+  - name: eligible_own_funds
+    expr: SUM(eligible_own_funds_scr)
+    synonyms: [fondos propios admisibles]
+  - name: scr
+    expr: SUM(scr)
+    synonyms: [capital de solvencia obligatorio, CSO]
+  - name: solvency_ratio
+    expr: SUM(eligible_own_funds_scr) / NULLIF(SUM(scr), 0)
+    comment: Eligible own funds / SCR (fraction). Legal minimum 1.0
+    synonyms: [ratio de solvencia]
+  - name: capital_buffer_over_minimum
+    expr: SUM(eligible_own_funds_scr) / NULLIF(SUM(scr), 0) - 1
+    comment: Solvency ratio minus the legal minimum of 100 %
+    synonyms: [colchón de capital]

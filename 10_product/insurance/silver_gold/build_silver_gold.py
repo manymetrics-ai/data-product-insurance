@@ -34,11 +34,14 @@ WITH v AS (
          extraction_method, validation_status, reviewed_note
   FROM bronze_sfcr_cell),
 r AS (
-  SELECT *, COUNT(DISTINCT value) OVER (PARTITION BY dgsfp_key, template, row_code, column_code, reference_year) > 1 AS restated,
+  SELECT *, MIN(value) OVER (PARTITION BY dgsfp_key, template, row_code, column_code, reference_year)
+          <> MAX(value) OVER (PARTITION BY dgsfp_key, template, row_code, column_code, reference_year) AS restated,
          ROW_NUMBER() OVER (PARTITION BY dgsfp_key, template, row_code, column_code, reference_year
                             ORDER BY CASE figure_type WHEN 'original' THEN 0 ELSE 1 END, source_report_year DESC) AS rn
   FROM v)
-SELECT r.* EXCEPT (rn), l.lob_code, l.family AS lob_family
+SELECT r.dgsfp_key, r.entity, r.template, r.row_code, r.row_label, r.column_code, r.reference_year, r.source_report_year, r.figure_type,
+       r.value, r.unit, r.page, r.source_url, r.extraction_method, r.validation_status, r.reviewed_note, r.restated,
+       l.lob_code, l.family AS lob_family
 FROM r LEFT JOIN dim_line_of_business l ON r.template = 'S.05.01' AND r.column_code = l.s0501_column
 WHERE rn = 1
 """)
@@ -77,6 +80,7 @@ WITH t AS (
   FROM silver_sfcr_value GROUP BY ALL),
 d AS (
   SELECT dgsfp_key, CAST(year AS INT) AS reference_year, nl_direct_premiums_written, nl_premiums_earned_net,
+    nl_claims_net, nl_operating_expenses_net, nl_other_technical_expenses, nl_other_technical_income,
     (nl_claims_net + nl_operating_expenses_net + COALESCE(nl_other_technical_expenses, 0) - COALESCE(nl_other_technical_income, 0)) / NULLIF(nl_premiums_earned_net, 0) AS accounting_combined_ratio,
     eligible_own_funds_scr, scr, mcr, eligible_own_funds_scr / NULLIF(scr, 0) AS solvency_ratio
   FROM bronze_dgsfp_insurer WHERE dgsfp_key IN (SELECT dgsfp_key FROM dim_insurer))
@@ -99,7 +103,7 @@ WITH dg AS (
       / NULLIF(SUM(nl_premiums_earned_net), 0) AS dgsfp_accounting_combined_ratio,
     COUNT_IF(nl_direct_premiums_written IS NOT NULL) AS dgsfp_entities_nonlife,
     SUM(eligible_own_funds_scr) / NULLIF(SUM(scr), 0) AS dgsfp_solvency_ratio_aggregate,
-    PERCENTILE(eligible_own_funds_scr / scr, 0.5) AS dgsfp_solvency_ratio_median,
+    PERCENTILE(eligible_own_funds_scr / NULLIF(scr, 0), 0.5) AS dgsfp_solvency_ratio_median,
     COUNT_IF(scr > 0) AS dgsfp_entities_solvency
   FROM bronze_dgsfp_insurer GROUP BY 1),
 ei AS (

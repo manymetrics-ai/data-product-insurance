@@ -1,0 +1,31 @@
+# Metric view over fct_market_annual (Spanish non-life market reference).
+version: 1.1
+comment: >-
+  Spanish non-life market by year. DGSFP: all insurers of the book of accounts (local accounting). EIOPA: Spain, non-life,
+  template S.05.01 definitions, used to compare the Solvency II combined ratio. Solvency reference: premium-weighted aggregate;
+  the median includes small, highly capitalised mutuals and is shown only as a footnote. Thousand EUR.
+source: ${catalog}.${schema}.fct_market_annual
+dimensions:
+  - name: reference_year
+    expr: reference_year
+    synonyms: [año, ejercicio]
+measures:
+  - name: market_premiums_growth_accounting
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(dgsfp_premiums_growth) END
+    synonyms: [crecimiento del mercado]
+  - name: market_accounting_combined_ratio
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(dgsfp_accounting_combined_ratio) END
+    synonyms: [ratio combinado contable del mercado]
+  - name: market_combined_ratio_s0501
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(eiopa_combined_ratio_net) END
+    synonyms: [ratio combinado del mercado]
+  - name: market_premiums_growth_s0501
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(eiopa_premiums_growth) END
+  - name: market_solvency_ratio_aggregate
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(dgsfp_solvency_ratio_aggregate) END
+    synonyms: [ratio de solvencia del mercado]
+  - name: market_solvency_ratio_median
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(dgsfp_solvency_ratio_median) END
+    comment: Footnote only
+  - name: market_insurers_with_solvency
+    expr: MAX(dgsfp_entities_solvency)

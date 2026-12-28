@@ -39,3 +39,16 @@ databricks bundle run insurance_bronze_sfcr -t dev
 | `reference/insurer.csv` | The five insurers of the benchmark with their DGSFP key and perimeter (health or multiline) |
 | `silver_gold/build_silver_gold.py` | Third task of the job: `dim_line_of_business`, `dim_insurer`, `silver_sfcr_value` (original preferred over comparative, restatements flagged) and Gold `fct_insurer_lob_annual`, `fct_insurer_annual`, `fct_market_annual` |
 | `contracts/output_gold.odcs.yaml` | Data contract of Gold (ODCS v3.2.0, draft) |
+
+## Metric views and glossary (DS-12, DS-13)
+
+| File | What it is |
+|---|---|
+| `metric_views/metric_insurer_annual.yaml` | Growth, accounting and Solvency II combined ratio, solvency by insurer and year |
+| `metric_views/metric_insurer_lob_annual.yaml` | S.05.01 detail by insurer, year and line of business |
+| `metric_views/metric_market_annual.yaml` | Market reference by year (DGSFP and EIOPA) |
+| `metric_views/create_metric_views.py` | Job task that creates the three views in Unity Catalog |
+| `glossary/terms.yaml` | 16 product terms in English and Spanish (shared terms stay in `01_glossary`) |
+| `../../tests/test_silver_gold_local.py` | Local test of the Silver, Gold and metric view SQL with PySpark |
+
+Ratios in the metric views are computed from sums, so a group of insurers gets the premium-weighted value.

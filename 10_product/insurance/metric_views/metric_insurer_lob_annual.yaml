@@ -1,0 +1,42 @@
+# Metric view over fct_insurer_lob_annual (detail by line of business, template S.05.01).
+version: 1.1
+comment: >-
+  Premiums, claims, expenses and combined ratio by insurer, year and Solvency II line of business (template S.05.01).
+  Line 7 is "Incendio y otros daños a los bienes" (fire and other damage to property): never call it home insurance.
+  Combined ratio by line = (net claims + expenses incurred of the line) / net premiums earned. Thousand EUR. Source: SFCR.
+source: ${catalog}.${schema}.fct_insurer_lob_annual
+joins:
+  - name: insurer
+    source: ${catalog}.${schema}.dim_insurer
+    'on': source.dgsfp_key = insurer.dgsfp_key
+  - name: lob
+    source: ${catalog}.${schema}.dim_line_of_business
+    'on': source.lob_code = lob.lob_code
+dimensions:
+  - name: insurer
+    expr: insurer.short_name
+    synonyms: [aseguradora, entidad]
+  - name: reference_year
+    expr: source.reference_year
+    synonyms: [año, ejercicio]
+  - name: lob_code
+    expr: source.lob_code
+  - name: line_of_business
+    expr: lob.name_es
+    synonyms: [línea de negocio, ramo]
+  - name: lob_family
+    expr: source.lob_family
+    comment: health, motor, property, liability, other
+    synonyms: [familia de línea]
+measures:
+  - name: gross_direct_premiums_written
+    expr: SUM(source.gross_direct_premiums_written)
+    synonyms: [primas brutas, primas devengadas]
+  - name: gross_premiums_growth
+    expr: CASE WHEN COUNT(1) = 1 THEN MAX(source.gross_premiums_growth) END
+    comment: Over the previous year (fraction); NULL unless the query fixes one insurer, line and year
+    synonyms: [crecimiento de primas]
+  - name: combined_ratio_net
+    expr: (SUM(source.net_claims_incurred) + SUM(source.expenses_incurred)) / NULLIF(SUM(source.net_premiums_earned), 0)
+    comment: Fraction; premium-weighted when several lines or insurers are grouped
+    synonyms: [ratio combinado]

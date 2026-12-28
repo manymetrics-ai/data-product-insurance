@@ -7,7 +7,8 @@ dgsfp_insurers.csv  one row per insurer and year (DGSFP book of accounts):
   premiums_sign    non-life direct premiums written are not negative
 eiopa_es_nonlife_pce.csv  Spain, non-life, S.05.01 items (EIOPA, EUR million):
   gross_net        gross direct + accepted - ceded = net, for written, earned and claims (tolerance 0.01)
-  expenses_total   expenses incurred + balance of other technical expenses = total technical expenses (tolerance 0.01)
+  expenses_total   expenses incurred + balance of other technical expenses = total technical expenses (tolerance 0.01);
+                   if not, only the published total (R1300) is quarantined and Gold uses R0550 + R1210
 
 Each row gets check_status: passed | failed:<checks> | unchecked.
 Usage: python market_checks.py <dgsfp_insurers.csv> <eiopa_es_nonlife_pce.csv>   (exit 1 never: failures go to quarantine)
@@ -66,8 +67,9 @@ def check_eiopa(rows):
                     res[d[x][0]].append(("gross_net", ok))
         if all(x in d for x in ("R0550", "R1210", "R1300")):
             ok = abs(g("R0550") + g("R1210") - g("R1300")) <= 0.01
-            for x in ("R0550", "R1210", "R1300"):
-                res[d[x][0]].append(("expenses_total", ok))
+            res[d["R1300"][0]].append(("expenses_total", ok))  # only the published total is quarantined; its parts are kept
+            for x in ("R0550", "R1210"):
+                res[d[x][0]].append(("expenses_total", True))
     out = []
     for i in range(len(rows)):
         f = sorted({c for c, ok in res.get(i, []) if not ok})

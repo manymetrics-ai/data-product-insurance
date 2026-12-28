@@ -29,7 +29,7 @@ resources:
   jobs:
     insurance_bronze_sfcr:
       name: insurance_bronze_sfcr
-      description: "DS-9 and DS-10. Loads SFCR figures, the DGSFP book extract and EIOPA statistics into Bronze after their checks; failed rows go to quarantine. Serverless."
+      description: "DS-9 to DS-13. Loads SFCR figures, the DGSFP book extract and EIOPA statistics into Bronze after their checks; failed rows go to quarantine. Serverless."
       tags:
         product: data_product_insurance
       tasks:
@@ -51,6 +51,14 @@ resources:
             - task_key: load_bronze_market
           notebook_task:
             notebook_path: ../10_product/insurance/silver_gold/build_silver_gold.py
+            base_parameters:
+              catalog: ${var.catalog}
+              schema: ${var.schema}
+        - task_key: create_metric_views
+          depends_on:
+            - task_key: build_silver_gold
+          notebook_task:
+            notebook_path: ../10_product/insurance/metric_views/create_metric_views.py
             base_parameters:
               catalog: ${var.catalog}
               schema: ${var.schema}

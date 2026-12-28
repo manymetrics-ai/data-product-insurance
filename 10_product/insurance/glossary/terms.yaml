@@ -1,0 +1,163 @@
+# Insurance benchmark glossary (DS-12). Product terms only; shared terms live in 01_glossary (manymetrics-standards).
+terms:
+- id: sfcr
+  label:
+    en: Solvency and Financial Condition Report
+    es: Informe sobre la situación financiera y de solvencia
+  definition:
+    en: Annual public report that every insurer under Solvency II must publish, with quantitative templates in its annex.
+    es: Informe público anual que toda aseguradora sujeta a Solvencia II debe publicar, con plantillas cuantitativas en su anexo.
+  source: Directive 2009/138/EC, article 51
+  related:
+  - solvency_ratio
+- id: s0501_template
+  label:
+    en: Template S.05.01
+    es: Plantilla S.05.01
+  definition:
+    en: Solvency II template with premiums, claims and expenses by line of business.
+    es: Plantilla de Solvencia II con primas, siniestralidad y gastos por línea de negocio.
+  source: EIOPA reporting templates
+  related:
+  - line_of_business
+- id: line_of_business
+  label:
+    en: Line of business
+    es: Línea de negocio
+  definition:
+    en: One of the 16 Solvency II non-life lines (for example, line 1 medical expense, line 7 fire and other damage to property). Line 7 is not the same as home insurance.
+    es: Una de las 16 líneas de No Vida de Solvencia II (por ejemplo, línea 1 gastos médicos, línea 7 incendio y otros daños a los bienes). La línea 7 no equivale a hogar.
+  source: Delegated Regulation (EU) 2015/35, Annex I
+  related:
+  - s0501_template
+- id: gross_direct_premiums_written
+  label:
+    en: Gross direct premiums written
+    es: Primas devengadas brutas de seguro directo
+  definition:
+    en: Premiums of the year from direct business, before reinsurance (S.05.01 row R0110).
+    es: Primas del ejercicio del seguro directo, antes de reaseguro (fila R0110 de S.05.01).
+  source: EIOPA, S.05.01 instructions
+  related:
+  - net_premiums_earned
+- id: net_premiums_earned
+  label:
+    en: Net premiums earned
+    es: Primas imputadas netas
+  definition:
+    en: Premiums that correspond to the period covered, after reinsurance (S.05.01 row R0300).
+    es: Primas que corresponden al periodo cubierto, después de reaseguro (fila R0300 de S.05.01).
+  source: EIOPA, S.05.01 instructions
+  related:
+  - combined_ratio
+- id: combined_ratio
+  label:
+    en: Combined ratio
+    es: Ratio combinado
+  definition:
+    en: 'Net claims plus expenses, divided by net premiums earned. Below 100 % the technical business makes a profit. By line: expenses incurred of the line (R0550); total: total expenses (R1300).'
+    es: 'Siniestralidad neta más gastos, dividido por primas imputadas netas. Por debajo del 100 % el negocio técnico gana dinero. Por línea: gastos de la línea (R0550); total: total de gastos (R1300).'
+  source: Owner decision 28/12/2026
+  related:
+  - net_premiums_earned
+- id: accounting_combined_ratio
+  label:
+    en: Accounting combined ratio
+    es: Ratio combinado contable
+  definition:
+    en: Combined ratio from the local accounting non-life technical account published by the DGSFP (includes funeral insurance). Not mixed with the Solvency II measure.
+    es: Ratio combinado de la cuenta técnica de No Vida de la contabilidad local que publica la DGSFP (incluye decesos). No se mezcla con la medida de Solvencia II.
+  source: DGSFP, Libro de balances y cuentas
+  related:
+  - combined_ratio
+- id: scr
+  label:
+    en: Solvency Capital Requirement (SCR)
+    es: Capital de solvencia obligatorio (CSO)
+  definition:
+    en: Capital an insurer must hold to absorb losses with 99.5 % confidence over one year.
+    es: Capital que una aseguradora debe mantener para absorber pérdidas con un 99,5 % de confianza a un año.
+  source: Directive 2009/138/EC, article 101
+  related:
+  - solvency_ratio
+  - mcr
+- id: mcr
+  label:
+    en: Minimum Capital Requirement (MCR)
+    es: Capital mínimo obligatorio (CMO)
+  definition:
+    en: Lowest level of capital below which supervisors withdraw authorisation.
+    es: Nivel mínimo de capital por debajo del cual el supervisor retira la autorización.
+  source: Directive 2009/138/EC, article 128
+  related:
+  - scr
+- id: eligible_own_funds
+  label:
+    en: Eligible own funds
+    es: Fondos propios admisibles
+  definition:
+    en: Own funds that can cover the SCR (S.23.01 row R0540).
+    es: Fondos propios que pueden cubrir el CSO (fila R0540 de S.23.01).
+  source: EIOPA, S.23.01 instructions
+  related:
+  - solvency_ratio
+- id: solvency_ratio
+  label:
+    en: Solvency ratio
+    es: Ratio de solvencia
+  definition:
+    en: 'Eligible own funds divided by the SCR. The legal minimum is 100 %. Market reference: premium-weighted aggregate, not the median.'
+    es: 'Fondos propios admisibles divididos por el CSO. El mínimo legal es el 100 %. Referencia de mercado: agregado ponderado, no la mediana.'
+  source: Directive 2009/138/EC
+  related:
+  - scr
+  - eligible_own_funds
+- id: capital_buffer
+  label:
+    en: Capital buffer over the minimum
+    es: Colchón de capital sobre el mínimo
+  definition:
+    en: Solvency ratio minus 100 %.
+    es: Ratio de solvencia menos el 100 %.
+  source: Owner decision 28/12/2026
+  related:
+  - solvency_ratio
+- id: dgsfp_key
+  label:
+    en: DGSFP register key
+    es: Clave de la DGSFP
+  definition:
+    en: 'Code of each entity in the register of the Spanish insurance supervisor: C insurer, E branch, M mutual, P provident society, R reinsurer, and 4 digits.'
+    es: 'Código de cada entidad en el registro de la DGSFP: C aseguradora, E sucursal, M mutua, P mutualidad de previsión social, R reaseguradora, y 4 dígitos.'
+  source: DGSFP register
+  related: []
+- id: figure_type
+  label:
+    en: Figure type
+    es: Tipo de cifra
+  definition:
+    en: original when the figure comes from the report of its own year; comparative when it comes from a later report. Silver keeps the original.
+    es: original si la cifra sale del informe de su propio año; comparativa si sale de un informe posterior. Silver se queda con la original.
+  source: Owner decision 28/12/2026
+  related:
+  - extraction_method
+- id: extraction_method
+  label:
+    en: Extraction method
+    es: Método de extracción
+  definition:
+    en: pdf_text (read from the PDF text by position), ocr_tesseract (Tesseract OCR), ocr_model (visual reading by an AI model, Claude Opus 5.5). Every figure passes the extraction checks.
+    es: pdf_text (texto del PDF por posición), ocr_tesseract (OCR de Tesseract), ocr_model (lectura visual por un modelo de IA, Claude Opus 5.5). Toda cifra pasa los controles de extracción.
+  source: Owner decision 28/12/2026
+  related:
+  - validation_status
+- id: validation_status
+  label:
+    en: Validation status
+    es: Estado de validación
+  definition:
+    en: passed, reviewed (corrected after a check failed, with a note), failed (quarantined) or unchecked (no check covers it).
+    es: passed, reviewed (corregida tras fallar un control, con nota), failed (a cuarentena) o unchecked (ningún control la cubre).
+  source: Owner decision 28/12/2026
+  related:
+  - extraction_method
