@@ -21,8 +21,11 @@ dimensions:
     synonyms: [año, ejercicio]
   - name: lob_code
     expr: source.lob_code
+    comment: "Solvency II line code. 1 = medical expense (gastos médicos, salud), 2 = income protection (protección de ingresos, accidentes y subsidio, not health care), 7 = fire and other damage to property (not home)"
+    synonyms: [código de línea]
   - name: line_of_business
     expr: lob.name_es
+    comment: "Health questions (salud, asistencia sanitaria, gastos médicos) mean line 1, Seguro de gastos médicos"
     synonyms: [línea de negocio, ramo]
   - name: lob_family
     expr: source.lob_family
