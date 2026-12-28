@@ -24,6 +24,8 @@ targets:
   dev:
     mode: development
     default: true
+    presets:
+      name_prefix: ""   # owner decision 28/12/2026: no "[dev user]" prefix in resource names
     variables:
       catalog: workspace
       schema: data_product_insurance
@@ -32,7 +34,7 @@ targets:
 resources:
   dashboards:
     insurance_benchmark:
-      display_name: "Benchmark de seguros de salud y no vida"
+      display_name: "02. data product - seguros - salud y no vida"
       file_path: ./dashboards/insurance_benchmark.lvdash.json
       warehouse_id: ${var.warehouse_id}
       embed_credentials: true   # DS-14: viewers see the data with the publisher's permissions

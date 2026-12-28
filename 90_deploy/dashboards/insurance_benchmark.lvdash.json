@@ -48,12 +48,16 @@
       "name": "ds_lob",
       "displayName": "Detalle por línea de negocio",
       "queryLines": [
-        "SELECT * FROM (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,\n",
+        "WITH l AS (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,\n",
         "  ROUND(MEASURE(gross_direct_premiums_written), 0) AS gross_premiums,\n",
         "  ROUND(MEASURE(gross_premiums_growth) * 100, 1) AS growth_pct,\n",
-        "  ROUND(MEASURE(combined_ratio_net) * 100, 1) AS cr_pct\n",
+        "  ROUND(MEASURE(combined_ratio_net) * 100, 1) AS cr_raw_pct,\n",
+        "  MEASURE(net_premiums_earned) AS net_premiums_earned\n",
         "FROM workspace.data_product_insurance.metric_insurer_lob_annual GROUP BY ALL)\n",
-        "WHERE gross_premiums > 0\n",
+        "SELECT insurer, line_of_business, lob_code, reference_year, gross_premiums, growth_pct,\n",
+        "  CASE WHEN net_premiums_earned < 1000 THEN NULL ELSE cr_raw_pct END AS cr_pct,\n",
+        "  CASE WHEN net_premiums_earned < 1000 THEN 'No significativo' ELSE '' END AS cr_note\n",
+        "FROM l WHERE gross_premiums > 0\n",
         "ORDER BY insurer, gross_premiums DESC"
       ]
     },
@@ -1011,6 +1015,10 @@
                     {
                       "name": "cr_pct",
                       "expression": "`cr_pct`"
+                    },
+                    {
+                      "name": "cr_note",
+                      "expression": "`cr_note`"
                     }
                   ]
                 }
@@ -1124,6 +1132,25 @@
                     "preserveWhitespace": false,
                     "useMonospaceFont": false,
                     "numberFormat": "0.0"
+                  },
+                  {
+                    "fieldName": "cr_note",
+                    "title": "Observación",
+                    "type": "string",
+                    "displayAs": "string",
+                    "visible": true,
+                    "alignContent": "left",
+                    "order": 100000,
+                    "allowSearch": false,
+                    "allowHTML": false,
+                    "booleanValues": [
+                      "false",
+                      "true"
+                    ],
+                    "highlightLinks": false,
+                    "linkOpenInNewTab": true,
+                    "preserveWhitespace": false,
+                    "useMonospaceFont": false
                   }
                 ]
               },
@@ -1131,7 +1158,7 @@
                 "showTitle": true,
                 "title": "Primas, crecimiento y ratio combinado por entidad y línea",
                 "showDescription": true,
-                "description": "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas"
+                "description": "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas. «No significativo»: primas imputadas netas negativas o menores de 1 millón de euros; el cálculo completo sigue en la vista de métricas"
               }
             }
           },

@@ -36,6 +36,10 @@ measures:
     expr: CASE WHEN COUNT(1) = 1 THEN MAX(source.gross_premiums_growth) END
     comment: Over the previous year (fraction); NULL unless the query fixes one insurer, line and year
     synonyms: [crecimiento de primas]
+  - name: net_premiums_earned
+    expr: SUM(source.net_premiums_earned)
+    comment: Thousand EUR (S.05.01 R0300)
+    synonyms: [primas imputadas netas]
   - name: combined_ratio_net
     expr: (SUM(source.net_claims_incurred) + SUM(source.expenses_incurred)) / NULLIF(SUM(source.net_premiums_earned), 0)
     comment: Fraction; premium-weighted when several lines or insurers are grouped

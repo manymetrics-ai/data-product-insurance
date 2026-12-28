@@ -35,11 +35,16 @@ DATASETS = [
   f"  FROM {S}.metric_market_annual GROUP BY ALL)",
   "SELECT * FROM i UNION ALL SELECT * FROM m")),
  ("ds_lob", "Detalle por línea de negocio", q(
-  "SELECT * FROM (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,",
+  "WITH l AS (SELECT insurer, line_of_business, lob_code, CAST(reference_year AS STRING) AS reference_year,",
   "  ROUND(MEASURE(gross_direct_premiums_written), 0) AS gross_premiums,",
   "  ROUND(MEASURE(gross_premiums_growth) * 100, 1) AS growth_pct,",
-  "  ROUND(MEASURE(combined_ratio_net) * 100, 1) AS cr_pct",
-  f"FROM {S}.metric_insurer_lob_annual GROUP BY ALL)", "WHERE gross_premiums > 0", "ORDER BY insurer, gross_premiums DESC")),
+  "  ROUND(MEASURE(combined_ratio_net) * 100, 1) AS cr_raw_pct,",
+  "  MEASURE(net_premiums_earned) AS net_premiums_earned",
+  f"FROM {S}.metric_insurer_lob_annual GROUP BY ALL)",
+  "SELECT insurer, line_of_business, lob_code, reference_year, gross_premiums, growth_pct,",
+  "  CASE WHEN net_premiums_earned < 1000 THEN NULL ELSE cr_raw_pct END AS cr_pct,",
+  "  CASE WHEN net_premiums_earned < 1000 THEN 'No significativo' ELSE '' END AS cr_note",
+  "FROM l WHERE gross_premiums > 0", "ORDER BY insurer, gross_premiums DESC")),
  ("ds_quality", "Cifras por estado de validación", q(
   "SELECT entity, template, validation_status, extraction_method, COUNT(*) AS cells",
   f"FROM {S}.bronze_sfcr_cell", "GROUP BY ALL")),
@@ -105,8 +110,8 @@ p2 = [text("t2", "# Detalle por línea de negocio\nPlantilla S.05.01 de cada ent
       filt("f2i", "insurer", "Entidad", ["ds_lob"], 2, 2, multi=True),
       filt("f2l", "line_of_business", "Línea de negocio", ["ds_lob"], 4, 2, multi=True),
       table("tb2", "ds_lob", [("insurer", "Entidad", "string"), ("line_of_business", "Línea de negocio", "string"), ("gross_premiums", "Primas brutas (miles de €)", "number"),
-            ("growth_pct", "Crecimiento (%)", "number"), ("cr_pct", "Ratio combinado neto (%)", "number")],
-            "Primas, crecimiento y ratio combinado por entidad y línea", "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas", 0, 3)]
+            ("growth_pct", "Crecimiento (%)", "number"), ("cr_pct", "Ratio combinado neto (%)", "number"), ("cr_note", "Observación", "string")],
+            "Primas, crecimiento y ratio combinado por entidad y línea", "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas. «No significativo»: primas imputadas netas negativas o menores de 1 millón de euros; el cálculo completo sigue en la vista de métricas", 0, 3)]
 p3 = [text("t3", "# Evolución 2024-2025\nMisma medida en los dos años para cada entidad. " + NOTE, 0, 0, 6, 2),
       filt("f3p", "perimeter", "Perímetro", ["ds_ins"], 0, 2, multi=True),
       bar("b31", "ds_ins", "insurer", "sfcr_cr_pct", "Ratio combinado neto, S.05.01 (%)", "Por año", 0, 3, w=3, color=("reference_year", "Año")),
