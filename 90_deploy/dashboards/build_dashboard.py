@@ -15,6 +15,26 @@ DATASETS = [
   "  ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct,",
   "  ROUND(MEASURE(capital_buffer_over_minimum) * 100, 1) AS buffer_pct",
   f"FROM {S}.metric_insurer_annual", "GROUP BY ALL")),
+ ("ds_ins_txt", "Entidades por año, texto para indicadores", q(
+  "SELECT insurer, reference_year,",
+  "  REPLACE(FORMAT_NUMBER(growth_pct, 1), '.', ',') AS growth_txt,",
+  "  REPLACE(FORMAT_NUMBER(sfcr_cr_pct, 1), '.', ',') AS sfcr_cr_txt,",
+  "  REPLACE(FORMAT_NUMBER(solvency_pct, 1), '.', ',') AS solvency_txt",
+  "FROM (SELECT insurer, CAST(reference_year AS STRING) AS reference_year,",
+  "    ROUND(MEASURE(accounting_premiums_growth) * 100, 1) AS growth_pct,",
+  "    ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,",
+  "    ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct",
+  f"  FROM {S}.metric_insurer_annual GROUP BY ALL)")),
+ ("ds_mkt_txt", "Mercado por año, texto para indicadores", q(
+  "SELECT reference_year,",
+  "  REPLACE(FORMAT_NUMBER(growth_pct, 1), '.', ',') AS growth_txt,",
+  "  REPLACE(FORMAT_NUMBER(sfcr_cr_pct, 1), '.', ',') AS sfcr_cr_txt,",
+  "  REPLACE(FORMAT_NUMBER(solvency_pct, 1), '.', ',') AS solvency_txt",
+  "FROM (SELECT CAST(reference_year AS STRING) AS reference_year,",
+  "    ROUND(MEASURE(market_premiums_growth_accounting) * 100, 1) AS growth_pct,",
+  "    ROUND(MEASURE(market_combined_ratio_s0501) * 100, 1) AS sfcr_cr_pct,",
+  "    ROUND(MEASURE(market_solvency_ratio_aggregate) * 100, 1) AS solvency_pct",
+  f"  FROM {S}.metric_market_annual GROUP BY ALL)")),
  ("ds_mkt", "Mercado por año", q(
   "SELECT CAST(reference_year AS STRING) AS reference_year,",
   "  ROUND(MEASURE(market_premiums_growth_accounting) * 100, 1) AS growth_pct,",
@@ -63,9 +83,9 @@ DATASETS = [
 def text(name, md, x, y, w, h): return {"widget": {"name": name, "textbox_spec": md}, "position": {"x": x, "y": y, "width": w, "height": h}}
 def fmt(): return {"type": "number-plain", "decimalPlaces": {"type": "exact", "places": 1}}
 def counter(name, ds, field, title, desc, x, y):
-    return {"widget": {"name": name, "queries": [{"name": "main_query", "query": {"datasetName": ds, "disaggregated": False,
-        "fields": [{"name": f"max({field})", "expression": f"MAX(`{field}`)"}]}}],
-        "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": f"max({field})", "displayName": title, "format": fmt()}},
+    return {"widget": {"name": name, "queries": [{"name": "main_query", "query": {"datasetName": ds, "disaggregated": True,
+        "fields": [{"name": field, "expression": f"`{field}`"}]}}],
+        "spec": {"version": 2, "widgetType": "counter", "encodings": {"value": {"fieldName": field, "displayName": title}},
         "frame": {"showTitle": True, "title": title, "showDescription": True, "description": desc}}}, "position": {"x": x, "y": y, "width": 1, "height": 3}}
 def bar(name, ds, x_field, y_field, title, desc, x, y, w=2, color=None, xt="Entidad", yt="%", grouped=False, total=False):
     y_name = f"sum({y_field})" if total else y_field
@@ -102,14 +122,14 @@ def filt(name, field, title, datasets, x, y, default=None, multi=False):
     return {"widget": {"name": name, "queries": queries, "spec": spec}, "position": {"x": x, "y": y, "width": 2, "height": 1}}
 
 p1 = [text("t1", "# Posición frente al mercado\nSeguros de salud y no vida en España. Cada indicador de la entidad se muestra junto a la referencia del mercado con la misma medida. " + NOTE, 0, 0, 6, 2),
-      filt("f1y", "reference_year", "Año", ["ds_ins", "ds_mkt", "ds_bar"], 0, 2, YEAR_DEFAULT),
-      filt("f1i", "insurer", "Entidad", ["ds_ins"], 2, 2, INSURER_DEFAULT),
-      counter("k1", "ds_ins", "growth_pct", "Crecimiento de primas (%)", "Entidad · contabilidad DGSFP", 0, 3),
-      counter("k2", "ds_mkt", "growth_pct", "Crecimiento del mercado (%)", "Mercado · contabilidad DGSFP", 1, 3),
-      counter("k3", "ds_ins", "sfcr_cr_pct", "Ratio combinado (%)", "Entidad · S.05.01", 2, 3),
-      counter("k4", "ds_mkt", "sfcr_cr_pct", "Ratio combinado del mercado (%)", "Mercado · EIOPA, S.05.01", 3, 3),
-      counter("k5", "ds_ins", "solvency_pct", "Ratio de solvencia (%)", "Entidad · S.23.01", 4, 3),
-      counter("k6", "ds_mkt", "solvency_pct", "Solvencia del mercado (%)", "Mercado · agregado ponderado, DGSFP", 5, 3),
+      filt("f1y", "reference_year", "Año", ["ds_ins_txt", "ds_mkt_txt", "ds_bar"], 0, 2, YEAR_DEFAULT),
+      filt("f1i", "insurer", "Entidad", ["ds_ins_txt"], 2, 2, INSURER_DEFAULT),
+      counter("k1", "ds_ins_txt", "growth_txt", "Crecimiento de primas (%)", "Entidad · contabilidad DGSFP", 0, 3),
+      counter("k2", "ds_mkt_txt", "growth_txt", "Crecimiento del mercado (%)", "Mercado · contabilidad DGSFP", 1, 3),
+      counter("k3", "ds_ins_txt", "sfcr_cr_txt", "Ratio combinado (%)", "Entidad · S.05.01", 2, 3),
+      counter("k4", "ds_mkt_txt", "sfcr_cr_txt", "Ratio combinado del mercado (%)", "Mercado · EIOPA, S.05.01", 3, 3),
+      counter("k5", "ds_ins_txt", "solvency_txt", "Ratio de solvencia (%)", "Entidad · S.23.01", 4, 3),
+      counter("k6", "ds_mkt_txt", "solvency_txt", "Solvencia del mercado (%)", "Mercado · agregado ponderado, DGSFP", 5, 3),
       bar("b1", "ds_bar", "entity", "growth_pct", "Crecimiento de primas de no vida (%)", "Contabilidad DGSFP. Mercado: todas las entidades del libro", 0, 6, color=("entity_type", "Tipo")),
       bar("b2", "ds_bar", "entity", "sfcr_cr_pct", "Ratio combinado neto, total no vida (%)", "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero", 2, 6, color=("entity_type", "Tipo")),
       bar("b3", "ds_bar", "entity", "solvency_pct", "Ratio de solvencia (%)", "Fondos propios admisibles / SCR. Mínimo legal: 100 %. Mercado: agregado ponderado", 4, 6, color=("entity_type", "Tipo")),

@@ -15,6 +15,36 @@
       ]
     },
     {
+      "name": "ds_ins_txt",
+      "displayName": "Entidades por año, texto para indicadores",
+      "queryLines": [
+        "SELECT insurer, reference_year,\n",
+        "  REPLACE(FORMAT_NUMBER(growth_pct, 1), '.', ',') AS growth_txt,\n",
+        "  REPLACE(FORMAT_NUMBER(sfcr_cr_pct, 1), '.', ',') AS sfcr_cr_txt,\n",
+        "  REPLACE(FORMAT_NUMBER(solvency_pct, 1), '.', ',') AS solvency_txt\n",
+        "FROM (SELECT insurer, CAST(reference_year AS STRING) AS reference_year,\n",
+        "    ROUND(MEASURE(accounting_premiums_growth) * 100, 1) AS growth_pct,\n",
+        "    ROUND(MEASURE(sfcr_combined_ratio_net) * 100, 1) AS sfcr_cr_pct,\n",
+        "    ROUND(MEASURE(solvency_ratio) * 100, 1) AS solvency_pct\n",
+        "  FROM workspace.data_product_insurance.metric_insurer_annual GROUP BY ALL)"
+      ]
+    },
+    {
+      "name": "ds_mkt_txt",
+      "displayName": "Mercado por año, texto para indicadores",
+      "queryLines": [
+        "SELECT reference_year,\n",
+        "  REPLACE(FORMAT_NUMBER(growth_pct, 1), '.', ',') AS growth_txt,\n",
+        "  REPLACE(FORMAT_NUMBER(sfcr_cr_pct, 1), '.', ',') AS sfcr_cr_txt,\n",
+        "  REPLACE(FORMAT_NUMBER(solvency_pct, 1), '.', ',') AS solvency_txt\n",
+        "FROM (SELECT CAST(reference_year AS STRING) AS reference_year,\n",
+        "    ROUND(MEASURE(market_premiums_growth_accounting) * 100, 1) AS growth_pct,\n",
+        "    ROUND(MEASURE(market_combined_ratio_s0501) * 100, 1) AS sfcr_cr_pct,\n",
+        "    ROUND(MEASURE(market_solvency_ratio_aggregate) * 100, 1) AS solvency_pct\n",
+        "  FROM workspace.data_product_insurance.metric_market_annual GROUP BY ALL)"
+      ]
+    },
+    {
       "name": "ds_mkt",
       "displayName": "Mercado por año",
       "queryLines": [
@@ -115,9 +145,9 @@
             "name": "f1y",
             "queries": [
               {
-                "name": "f_ds_ins_reference_year",
+                "name": "f_ds_ins_txt_reference_year",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_ins_txt",
                   "disaggregated": false,
                   "fields": [
                     {
@@ -132,9 +162,9 @@
                 }
               },
               {
-                "name": "f_ds_mkt_reference_year",
+                "name": "f_ds_mkt_txt_reference_year",
                 "query": {
-                  "datasetName": "ds_mkt",
+                  "datasetName": "ds_mkt_txt",
                   "disaggregated": false,
                   "fields": [
                     {
@@ -174,12 +204,12 @@
                   {
                     "fieldName": "reference_year",
                     "displayName": "Año",
-                    "queryName": "f_ds_ins_reference_year"
+                    "queryName": "f_ds_ins_txt_reference_year"
                   },
                   {
                     "fieldName": "reference_year",
                     "displayName": "Año",
-                    "queryName": "f_ds_mkt_reference_year"
+                    "queryName": "f_ds_mkt_txt_reference_year"
                   },
                   {
                     "fieldName": "reference_year",
@@ -218,9 +248,9 @@
             "name": "f1i",
             "queries": [
               {
-                "name": "f_ds_ins_insurer",
+                "name": "f_ds_ins_txt_insurer",
                 "query": {
-                  "datasetName": "ds_ins",
+                  "datasetName": "ds_ins_txt",
                   "disaggregated": false,
                   "fields": [
                     {
@@ -243,7 +273,7 @@
                   {
                     "fieldName": "insurer",
                     "displayName": "Entidad",
-                    "queryName": "f_ds_ins_insurer"
+                    "queryName": "f_ds_ins_txt_insurer"
                   }
                 ]
               },
@@ -279,12 +309,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
-                  "disaggregated": false,
+                  "datasetName": "ds_ins_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(growth_pct)",
-                      "expression": "MAX(`growth_pct`)"
+                      "name": "growth_txt",
+                      "expression": "`growth_txt`"
                     }
                   ]
                 }
@@ -295,15 +325,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(growth_pct)",
-                  "displayName": "Crecimiento de primas (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "growth_txt",
+                  "displayName": "Crecimiento de primas (%)"
                 }
               },
               "frame": {
@@ -328,12 +351,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_mkt",
-                  "disaggregated": false,
+                  "datasetName": "ds_mkt_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(growth_pct)",
-                      "expression": "MAX(`growth_pct`)"
+                      "name": "growth_txt",
+                      "expression": "`growth_txt`"
                     }
                   ]
                 }
@@ -344,15 +367,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(growth_pct)",
-                  "displayName": "Crecimiento del mercado (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "growth_txt",
+                  "displayName": "Crecimiento del mercado (%)"
                 }
               },
               "frame": {
@@ -377,12 +393,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
-                  "disaggregated": false,
+                  "datasetName": "ds_ins_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(sfcr_cr_pct)",
-                      "expression": "MAX(`sfcr_cr_pct`)"
+                      "name": "sfcr_cr_txt",
+                      "expression": "`sfcr_cr_txt`"
                     }
                   ]
                 }
@@ -393,15 +409,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(sfcr_cr_pct)",
-                  "displayName": "Ratio combinado (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "sfcr_cr_txt",
+                  "displayName": "Ratio combinado (%)"
                 }
               },
               "frame": {
@@ -426,12 +435,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_mkt",
-                  "disaggregated": false,
+                  "datasetName": "ds_mkt_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(sfcr_cr_pct)",
-                      "expression": "MAX(`sfcr_cr_pct`)"
+                      "name": "sfcr_cr_txt",
+                      "expression": "`sfcr_cr_txt`"
                     }
                   ]
                 }
@@ -442,15 +451,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(sfcr_cr_pct)",
-                  "displayName": "Ratio combinado del mercado (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "sfcr_cr_txt",
+                  "displayName": "Ratio combinado del mercado (%)"
                 }
               },
               "frame": {
@@ -475,12 +477,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_ins",
-                  "disaggregated": false,
+                  "datasetName": "ds_ins_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(solvency_pct)",
-                      "expression": "MAX(`solvency_pct`)"
+                      "name": "solvency_txt",
+                      "expression": "`solvency_txt`"
                     }
                   ]
                 }
@@ -491,15 +493,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(solvency_pct)",
-                  "displayName": "Ratio de solvencia (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "solvency_txt",
+                  "displayName": "Ratio de solvencia (%)"
                 }
               },
               "frame": {
@@ -524,12 +519,12 @@
               {
                 "name": "main_query",
                 "query": {
-                  "datasetName": "ds_mkt",
-                  "disaggregated": false,
+                  "datasetName": "ds_mkt_txt",
+                  "disaggregated": true,
                   "fields": [
                     {
-                      "name": "max(solvency_pct)",
-                      "expression": "MAX(`solvency_pct`)"
+                      "name": "solvency_txt",
+                      "expression": "`solvency_txt`"
                     }
                   ]
                 }
@@ -540,15 +535,8 @@
               "widgetType": "counter",
               "encodings": {
                 "value": {
-                  "fieldName": "max(solvency_pct)",
-                  "displayName": "Solvencia del mercado (%)",
-                  "format": {
-                    "type": "number-plain",
-                    "decimalPlaces": {
-                      "type": "exact",
-                      "places": 1
-                    }
-                  }
+                  "fieldName": "solvency_txt",
+                  "displayName": "Solvencia del mercado (%)"
                 }
               },
               "frame": {
