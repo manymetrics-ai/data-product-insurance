@@ -3,7 +3,7 @@ os.environ['PYSPARK_SUBMIT_ARGS']='--conf spark.sql.ansi.enabled=true pyspark-sh
 from pyspark.sql import SparkSession
 spark=SparkSession.builder.master('local[1]').config('spark.sql.ansi.enabled','true').config('spark.ui.enabled','false').getOrCreate()
 spark.sparkContext.setLogLevel('ERROR')
-base='/home/claude/data-product-insurance/10_product/insurance'
+import os; base=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','10_product','insurance')  # local PySpark check, not run in CI
 sys.path.insert(0,base+'/ingest'); import checks, market_checks as mc
 checks.PATH=base+'/ingest/sfcr_cells.csv'
 rows=checks.load(checks.PATH); st=checks.run(rows)
