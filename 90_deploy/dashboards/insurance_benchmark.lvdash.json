@@ -721,7 +721,7 @@
                 "showTitle": true,
                 "title": "Ratio combinado neto, total no vida (%)",
                 "showDescription": true,
-                "description": "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero. DKV pendiente"
+                "description": "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero"
               }
             }
           },
@@ -1320,7 +1320,7 @@
                 "showTitle": true,
                 "title": "Ratio combinado neto, S.05.01 (%)",
                 "showDescription": true,
-                "description": "2024 y 2025. DKV pendiente"
+                "description": "2024 y 2025. DKV solo 2025: su informe no incluye la comparativa de 2024"
               },
               "mark": {
                 "layout": "group"

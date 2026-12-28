@@ -111,7 +111,7 @@ p1 = [text("t1", "# Posición frente al mercado\nSeguros de salud y no vida en E
       counter("k5", "ds_ins", "solvency_pct", "Ratio de solvencia (%)", "Entidad · S.23.01", 4, 3),
       counter("k6", "ds_mkt", "solvency_pct", "Solvencia del mercado (%)", "Mercado · agregado ponderado, DGSFP", 5, 3),
       bar("b1", "ds_bar", "entity", "growth_pct", "Crecimiento de primas de no vida (%)", "Contabilidad DGSFP. Mercado: todas las entidades del libro", 0, 6, color=("entity_type", "Tipo")),
-      bar("b2", "ds_bar", "entity", "sfcr_cr_pct", "Ratio combinado neto, total no vida (%)", "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero. DKV pendiente", 2, 6, color=("entity_type", "Tipo")),
+      bar("b2", "ds_bar", "entity", "sfcr_cr_pct", "Ratio combinado neto, total no vida (%)", "S.05.01. Mercado: EIOPA, España. Por debajo de 100 % el negocio técnico gana dinero", 2, 6, color=("entity_type", "Tipo")),
       bar("b3", "ds_bar", "entity", "solvency_pct", "Ratio de solvencia (%)", "Fondos propios admisibles / SCR. Mínimo legal: 100 %. Mercado: agregado ponderado", 4, 6, color=("entity_type", "Tipo")),
       text("n1", "Nota: la mediana de solvencia del mercado incluye muchas mutualidades pequeñas con capital muy alto; por eso la referencia es el agregado ponderado.", 0, 12, 6, 1)]
 p2 = [text("t2", "# Detalle por línea de negocio\nPlantilla S.05.01 de cada entidad. La línea 7 es «Incendio y otros daños a los bienes»: no equivale a hogar. " + NOTE, 0, 0, 6, 2),
@@ -123,7 +123,7 @@ p2 = [text("t2", "# Detalle por línea de negocio\nPlantilla S.05.01 de cada ent
             "Primas, crecimiento y ratio combinado por entidad y línea", "Ratio por línea: (siniestralidad neta + gastos de la línea) / primas imputadas netas. «No significativo»: primas imputadas netas negativas o menores de 1 millón de euros; el cálculo completo sigue en la vista de métricas", 0, 3)]
 p3 = [text("t3", "# Evolución 2024-2025\nMisma medida en los dos años para cada entidad. " + NOTE, 0, 0, 6, 2),
       filt("f3p", "perimeter", "Perímetro", ["ds_evo"], 0, 2, multi=True),
-      bar("b31", "ds_evo", "insurer", "sfcr_cr_pct", "Ratio combinado neto, S.05.01 (%)", "2024 y 2025. DKV pendiente", 0, 3, w=3, color=("reference_year", "Año"), grouped=True),
+      bar("b31", "ds_evo", "insurer", "sfcr_cr_pct", "Ratio combinado neto, S.05.01 (%)", "2024 y 2025. DKV solo 2025: su informe no incluye la comparativa de 2024", 0, 3, w=3, color=("reference_year", "Año"), grouped=True),
       bar("b32", "ds_evo", "insurer", "solvency_pct", "Ratio de solvencia (%)", "2024 y 2025. Mínimo legal: 100 %", 3, 3, w=3, color=("reference_year", "Año"), grouped=True),
       bar("b33", "ds_evo", "insurer", "accounting_cr_pct", "Ratio combinado contable, DGSFP (%)", "2024 y 2025. Medida contable, no se compara con la S.05.01", 0, 9, w=3, color=("reference_year", "Año"), grouped=True)]
 p4 = [text("t4", "# Calidad y trazabilidad\nCada cifra de los informes lleva su fuente, página, método de extracción y estado de validación. Las filas que no pasan los controles van a cuarentena y no entran en Gold.", 0, 0, 6, 2),

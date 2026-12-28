@@ -37,12 +37,13 @@ sfcr:  # Solvency and Financial Condition Reports, solo entity
   - entity: DKV Seguros y Reaseguros, S.A.E.
     dgsfp_key: C0161
     listing: https://dkv.es/corporativo
-    legal_notice: null  # site under maintenance on 2026-12-27
+    legal_notice: https://dkv.es/aviso-legal/condiciones-uso  # read 2026-12-28: general conditions of use, no specific clause on reproducing reports
     reports:
       2023: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-dkv-2023.pdf
       2024: null  # site under maintenance on 2026-12-28; 2024 comparatives available in the 2025 report
       2025: https://dkv.es/corporativo/sites/default/files/pdf-docs/ISFS-2025-DKV.pdf
-    text_layer: true  # per search-engine text; to confirm on extraction
+    text_layer: true  # confirmed 2026-12-28 with pdf.js; 77 pages; templates inside the report, no annex
+    pages_2025: {S.05.01: [15], S.23.01: [68], S.25.01: [70]}  # PDF page numbers; the report prints 11, 64 and 66
   - entity: MAPFRE España, Compañía de Seguros y Reaseguros, S.A.
     listing: https://www.mapfre.com/en/financial-information/
     legal_notice: null
@@ -84,6 +85,6 @@ legal_notices:  # read 2026-12-28 (DS-8); not legal advice
   Sanitas: trademarks and signs belong to Sanitas; site use grants no rights
   ASISA: commercial reproduction, distribution or public communication prohibited without authorisation
   MAPFRE: notice not located
-  DKV: site under maintenance
+  DKV: general conditions of use (2026-12-28); no specific clause on reproducing reports found
   DGSFP: data come from entities' returns; publication is the entities' responsibility
   rule: store links and cited figures only; never republish the PDFs
