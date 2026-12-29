@@ -89,6 +89,87 @@ flowchart LR
   JOB --> T6
 ```
 
+## Data model
+
+Conceptual model: the business entities and how they relate.
+
+```mermaid
+erDiagram
+  INSURER ||--o{ SFCR_FIGURE : "publishes in its SFCR"
+  LINE_OF_BUSINESS ||--o{ SFCR_FIGURE : "classifies"
+  INSURER ||--o{ INSURER_YEAR : "has a yearly result"
+  INSURER ||--o{ INSURER_LINE_YEAR : "has a yearly result by line"
+  LINE_OF_BUSINESS ||--o{ INSURER_LINE_YEAR : "groups"
+  MARKET_YEAR ||--o{ INSURER_YEAR : "is the reference for"
+  INSURER_LINE_YEAR }o--|| HEALTH_SECTOR_YEAR : "medical expense line adds up to"
+  GRADUATE_EMPLOYMENT_YEAR ||--|| HEALTH_SECTOR_YEAR : "is read with (employability product)"
+```
+
+Logical model: Gold tables in `data_product_insurance`, with keys and main columns. The full list of columns, types and rules is in the output contract `10_product/insurance/contracts/output_gold.odcs.yaml`.
+
+```mermaid
+erDiagram
+  dim_insurer ||--o{ fct_insurer_annual : "dgsfp_key"
+  dim_insurer ||--o{ fct_insurer_lob_annual : "dgsfp_key"
+  dim_line_of_business ||--o{ fct_insurer_lob_annual : "lob_code"
+  fct_market_annual ||--o{ fct_insurer_annual : "reference_year"
+  fct_insurer_lob_annual }o--|| fct_health_sector_annual : "reference_year, lob_code 1"
+  dim_insurer {
+    string dgsfp_key PK "DGSFP register key"
+    string short_name
+    string legal_name
+    string perimeter "health or multiline"
+  }
+  dim_line_of_business {
+    string lob_code PK "Solvency II line 1 to 16"
+    string s0501_column
+    string name_en
+    string name_es
+    string family "health, motor, property, liability, other"
+  }
+  fct_insurer_annual {
+    string dgsfp_key PK,FK
+    int reference_year PK
+    number nl_direct_premiums_written "DGSFP"
+    number accounting_combined_ratio "DGSFP"
+    number accounting_premiums_growth
+    number sfcr_combined_ratio_net "S.05.01"
+    number eligible_own_funds_scr "S.23.01"
+    number scr "S.23.01"
+    number solvency_ratio
+  }
+  fct_insurer_lob_annual {
+    string dgsfp_key PK,FK
+    int reference_year PK
+    string lob_code PK,FK
+    number gross_direct_premiums_written "S.05.01 R0110"
+    number net_premiums_earned "S.05.01 R0300"
+    number net_claims_incurred "S.05.01 R0400"
+    number expenses_incurred "S.05.01 R0550"
+    number combined_ratio_net
+    number gross_premiums_growth
+  }
+  fct_market_annual {
+    int reference_year PK
+    number dgsfp_nl_direct_premiums_written
+    number dgsfp_accounting_combined_ratio
+    number dgsfp_solvency_ratio_aggregate
+    number eiopa_gross_direct_premiums_written
+    number eiopa_combined_ratio_net
+  }
+  fct_health_sector_annual {
+    int reference_year PK
+    number health_premiums
+    int insurers
+    number health_combined_ratio_net
+    number health_premiums_growth_same_insurers
+    number health_graduates_employment_rate "from employability"
+    number health_graduates_unemployment_rate "from employability"
+  }
+```
+
+Upstream of Gold, `silver_sfcr_value` keeps one row per figure (insurer, template, row, column, year) with its source URL, page, extraction method and validation status, so every Gold figure can be traced to its report and page.
+
 ## Licence
 
 MIT. The ODCS and ODPS JSON Schemas are copied from [bitol-io](https://github.com/bitol-io) under the Apache License 2.0, The Bitol Contributors.
