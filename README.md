@@ -2,6 +2,12 @@
 
 Benchmark data product of the Spanish health and non-life insurance market, built from public data: the Solvency and Financial Condition Reports (SFCR) of each insurer, the statistics of the Directorate-General for Insurance and Pension Funds (DGSFP) and the insurance statistics of EIOPA. [Versión en español](README_ES.md).
 
+> **Prototype.** Public prototype by manymetrics.ai with public, aggregated data. It is not an official statistic, not financial advice and not affiliated with any insurer or publisher listed here.
+
+![AI/BI dashboard: position against the market, 2025](10_product/insurance/report/figures/insurance_dashboard_market.jpg)
+
+*AI/BI dashboard built on the metric views of this product: each insurer against the market reference (in orange), same measure, 2025 (in Spanish).*
+
 ## What it answers
 
 - Premium growth by line of business (health, home, motor) against the market.
@@ -18,7 +24,7 @@ Independent product: its own repository, its own Databricks schema (`data_produc
 | `10_product/insurance/` | Sources, contracts, pipelines, metric views and product card |
 | `90_deploy/` | Databricks bundle |
 
-Status: in construction. Prototype with public aggregated data; not an official statistic.
+Status: prototype. Public aggregated data; not an official statistic.
 
 ## Architecture
 
@@ -169,6 +175,26 @@ erDiagram
 ```
 
 Upstream of Gold, `silver_sfcr_value` keeps one row per figure (insurer, template, row, column, year) with its source URL, page, extraction method and validation status, so every Gold figure can be traced to its report and page.
+
+## Findings
+
+Figures for 2025. The five insurers are peers in the benchmark; no one is the reference case.
+
+**All five insurers are well above the legal solvency minimum.** Their solvency ratios range from 172.9 % to 228.2 % (S.23.01), against a legal minimum of 100 %. The aggregate of the Spanish market is 237.9 % (DGSFP).
+
+**The technical business of the five is profitable and close to the market.** Their net combined ratio for total non-life ranges from 91.0 % to 95.9 % (S.05.01), against 94.0 % for Spain (EIOPA). Below 100 %, premiums cover claims and expenses.
+
+**Growth is where they differ most.** Non-life premiums of the market grew 7.6 % (DGSFP accounts); among the five, growth ranges from −7.9 % to 21.7 %.
+
+![AI/BI dashboard: evolution 2024 to 2025](10_product/insurance/report/figures/insurance_dashboard_evolution.jpg)
+
+*Same measure in both years for each insurer. One insurer publishes no 2024 comparative in its 2025 report, so only its 2025 value is shown.*
+
+## Data quality
+
+Every figure taken from an SFCR carries its source URL, page, extraction method and validation status. Of 1,067 figures, 472 come from the PDF text and 595 from a visual reading by an AI model that is then checked by the same controls. 1,046 pass the controls, 18 were corrected after a control and carry a note, and 3 have no control that covers them. Rows that fail go to quarantine and never reach Gold: 0 from the SFCR reports, 5 from the DGSFP book and 1 from EIOPA, reviewed before the next load.
+
+![AI/BI dashboard: quality and traceability](10_product/insurance/report/figures/insurance_dashboard_quality.jpg)
 
 ## Licence and data notice
 

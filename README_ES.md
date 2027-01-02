@@ -2,6 +2,12 @@
 
 Producto de datos de benchmark del mercado asegurador español de salud y no vida, construido con datos públicos: los informes sobre la situación financiera y de solvencia (SFCR) de cada aseguradora, la estadística de la Dirección General de Seguros y Fondos de Pensiones (DGSFP) y las estadísticas de seguros de EIOPA. [English version](README.md).
 
+> **Prototipo.** Prototipo público de manymetrics.ai con datos públicos y agregados. No es una estadística oficial, no es asesoramiento financiero y no tiene relación con ninguna aseguradora ni organismo de los citados.
+
+![Panel AI/BI: posición frente al mercado, 2025](10_product/insurance/report/figures/insurance_dashboard_market.jpg)
+
+*Panel AI/BI construido sobre las vistas de métricas de este producto: cada aseguradora frente a la referencia del mercado (en naranja), con la misma medida, 2025.*
+
 ## Qué responde
 
 - Crecimiento de primas por línea de negocio (salud, hogar, autos) frente al mercado.
@@ -18,7 +24,7 @@ Producto independiente: su propio repositorio, su propio esquema en Databricks (
 | `10_product/insurance/` | Fuentes, contratos, pipelines, metric views y ficha del producto |
 | `90_deploy/` | Bundle de Databricks |
 
-Estado: en construcción. Prototipo con estadísticas públicas agregadas; no es una estadística oficial.
+Estado: prototipo. Estadísticas públicas agregadas; no es una estadística oficial.
 
 ## Arquitectura
 
@@ -169,6 +175,26 @@ erDiagram
 ```
 
 Antes de Gold, `silver_sfcr_value` guarda una fila por cifra (aseguradora, plantilla, fila, columna y año) con su URL, página, método de extracción y estado de validación, así que cada cifra de Gold se puede rastrear hasta su informe y su página.
+
+## Hallazgos
+
+Cifras de 2025. Las cinco aseguradoras son pares en el benchmark; ninguna es el caso de referencia.
+
+**Las cinco aseguradoras están muy por encima del mínimo legal de solvencia.** Sus ratios de solvencia van del 172,9 % al 228,2 % (S.23.01), frente a un mínimo legal del 100 %. El agregado del mercado español es el 237,9 % (DGSFP).
+
+**El negocio técnico de las cinco es rentable y está cerca del mercado.** Su ratio combinado neto del total de no vida va del 91,0 % al 95,9 % (S.05.01), frente al 94,0 % de España (EIOPA). Por debajo del 100 %, las primas cubren siniestros y gastos.
+
+**Donde más se diferencian es en el crecimiento.** Las primas de no vida del mercado crecieron un 7,6 % (contabilidad DGSFP); entre las cinco, el crecimiento va del −7,9 % al 21,7 %.
+
+![Panel AI/BI: evolución 2024-2025](10_product/insurance/report/figures/insurance_dashboard_evolution.jpg)
+
+*Misma medida en los dos años para cada aseguradora. Una de ellas no publica la comparativa de 2024 en su informe de 2025, así que solo se muestra su valor de 2025.*
+
+## Calidad de los datos
+
+Cada cifra tomada de un SFCR lleva su URL de origen, página, método de extracción y estado de validación. De 1.067 cifras, 472 salen del texto del PDF y 595 de una lectura visual por un modelo de IA que después pasa los mismos controles. 1.046 pasan los controles, 18 se corrigieron tras un control y llevan una nota, y 3 no tienen un control que las cubra. Las filas que fallan van a cuarentena y no llegan a Gold: 0 de los informes SFCR, 5 del libro de la DGSFP y 1 de EIOPA, que se revisan antes de la siguiente carga.
+
+![Panel AI/BI: calidad y trazabilidad](10_product/insurance/report/figures/insurance_dashboard_quality.jpg)
 
 ## Licencia y aviso sobre los datos
 
