@@ -170,6 +170,8 @@ erDiagram
 
 Antes de Gold, `silver_sfcr_value` guarda una fila por cifra (aseguradora, plantilla, fila, columna y año) con su URL, página, método de extracción y estado de validación, así que cada cifra de Gold se puede rastrear hasta su informe y su página.
 
-## Licencia
+## Licencia y aviso sobre los datos
 
-MIT. Los esquemas JSON de ODCS y ODPS se copian de [bitol-io](https://github.com/bitol-io) con licencia Apache 2.0, The Bitol Contributors.
+MIT para el código, las consultas, los contratos y la documentación de este repositorio. Los esquemas JSON de ODCS y ODPS se copian de [bitol-io](https://github.com/bitol-io) con licencia Apache 2.0, The Bitol Contributors.
+
+La licencia MIT no cubre datos de terceros. Las cifras son datos citados de documentos públicos que la normativa obliga a publicar (los informes sobre la situación financiera y de solvencia de las aseguradoras, las cuentas de la DGSFP y las estadísticas de EIOPA), cada una con su enlace y página. manymetrics.ai no las licencia y los documentos de origen no se guardan aquí. Los nombres de las aseguradoras son marcas de sus propietarios; manymetrics.ai no tiene relación con ninguna de ellas. Es una demostración con datos públicos, no una estadística oficial ni asesoramiento financiero. Detalle en [NOTICE](NOTICE).

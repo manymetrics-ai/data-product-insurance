@@ -2,7 +2,7 @@
 Edit texts and queries here, not in the JSON. Catalog and schema are fixed to the dev target."""
 import json, os
 S = "workspace.data_product_insurance"
-YEAR_DEFAULT, INSURER_DEFAULT = "2025", "SegurCaixa Adeslas"
+YEAR_DEFAULT, INSURER_DEFAULT = "2025", "ASISA"  # first insurer in alphabetical order: no insurer is featured
 NOTE = "Fuentes: informes SFCR de cada entidad, libro de balances y cuentas de la DGSFP, estadísticas de EIOPA. Miles de euros salvo indicación."
 
 def q(*lines): return [l + "\n" for l in lines[:-1]] + [lines[-1]]

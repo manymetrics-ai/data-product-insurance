@@ -170,6 +170,8 @@ erDiagram
 
 Upstream of Gold, `silver_sfcr_value` keeps one row per figure (insurer, template, row, column, year) with its source URL, page, extraction method and validation status, so every Gold figure can be traced to its report and page.
 
-## Licence
+## Licence and data notice
 
-MIT. The ODCS and ODPS JSON Schemas are copied from [bitol-io](https://github.com/bitol-io) under the Apache License 2.0, The Bitol Contributors.
+MIT for the code, queries, contracts and documentation of this repository. The ODCS and ODPS JSON Schemas are copied from [bitol-io](https://github.com/bitol-io) under the Apache License 2.0, The Bitol Contributors.
+
+The MIT licence does not cover third-party data. The figures are cited facts from public documents that the regulation requires to be published (the insurers' Solvency and Financial Condition Reports, the DGSFP accounts and EIOPA statistics), each with its source URL and page. They are not licensed by manymetrics.ai and the source documents are not stored here. Insurer names are trademarks of their owners; manymetrics.ai has no relationship with any of them. This is a demonstration with public data, not an official statistic and not financial advice. Details in [NOTICE](NOTICE).

@@ -1,0 +1,31 @@
+data-product-insurance
+Copyright (c) 2026 manymetrics.ai
+
+CODE
+The MIT License in LICENSE covers the code, queries, contracts and documentation
+written for this repository. It does not cover third-party data or trademarks.
+
+THIRD-PARTY DATA
+The figures in 10_product/insurance/ingest/ are cited facts taken from public
+documents that the regulation requires to be published:
+- Solvency and Financial Condition Reports (SFCR) of each insurer, under
+  Solvency II (Directive 2009/138/EC). Each figure keeps the URL of the report
+  and the page it comes from.
+- Libro de balances y cuentas, Dirección General de Seguros y Fondos de
+  Pensiones (DGSFP).
+- Insurance statistics of the European Insurance and Occupational Pensions
+  Authority (EIOPA). Source: EIOPA.
+These figures are not licensed by manymetrics.ai. Rights in the source
+documents remain with their publishers. This repository does not store or
+redistribute the source documents: it keeps only links and the cited figures.
+Anyone reusing the figures must check the terms of each source.
+
+TRADEMARKS
+Insurer names are trademarks of their owners and are used only to identify the
+source of each figure. manymetrics.ai has no relationship with, and is not
+endorsed by, any of the insurers named.
+
+NO ADVICE
+This is a demonstration built from public data. It is not an official
+statistic and it is not financial, investment or insurance advice. Figures may
+contain extraction errors; each one can be checked against its report and page.
